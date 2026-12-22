@@ -10,7 +10,7 @@ flipCard.addEventListener('click', () => {
   const showGraphicDesign = flipCard.getAttribute('aria-pressed') === 'false';
   flipCard.setAttribute('aria-pressed', String(showGraphicDesign));
   roleStatus.textContent = showGraphicDesign
-    ? 'Graphic Design. Visual hierarchy and layout.'
+    ? 'Graphic Design. Branding and editorial design.'
     : 'UI/UX Design. Wireframing and prototyping.';
 });
 
@@ -80,36 +80,24 @@ if (skillsLink && typeof skillsDialog?.showModal === 'function') {
   skillsDialog.addEventListener('close', () => skillsLink.focus());
 }
 
-const rotationButton = document.querySelector('[data-rotate-role]');
-if (rotationButton) {
-  let cycle = null;
-  const stopRotation = () => {
-    window.clearInterval(cycle);
-    cycle = null;
-    rotationButton.classList.add('is-paused');
-    rotationButton.setAttribute('aria-label', 'Play card rotation');
-    rotationButton.title = 'Play card rotation';
-  };
-  const startRotation = () => {
-    if (cycle !== null || motionPreference.matches) return;
-    cycle = window.setInterval(() => {
-      if (document.hidden) return;
-      const next = flipCard.getAttribute('aria-pressed') === 'false';
-      flipCard.setAttribute('aria-pressed', String(next));
-    }, 3200);
-    rotationButton.classList.remove('is-paused');
-    rotationButton.setAttribute('aria-label', 'Pause card rotation');
-    rotationButton.title = 'Pause card rotation';
-  };
-  rotationButton.hidden = motionPreference.matches;
-  rotationButton.addEventListener('click', () => cycle === null ? startRotation() : stopRotation());
-  motionPreference.addEventListener('change', () => {
-    stopRotation();
-    rotationButton.hidden = motionPreference.matches;
-    if (!motionPreference.matches) startRotation();
-  });
-  startRotation();
+let cycle = null;
+function stopRotation() {
+  window.clearInterval(cycle);
+  cycle = null;
 }
+function startRotation() {
+  if (cycle !== null || motionPreference.matches) return;
+  cycle = window.setInterval(() => {
+    if (document.hidden || flipCard.contains(document.activeElement) || flipCard.matches(':hover')) return;
+    const next = flipCard.getAttribute('aria-pressed') === 'false';
+    flipCard.setAttribute('aria-pressed', String(next));
+  }, 3200);
+}
+motionPreference.addEventListener('change', () => {
+  stopRotation();
+  if (!motionPreference.matches) startRotation();
+});
+startRotation();
 
 const entrances = document.querySelectorAll('.work-entrance');
 let entering = false;
