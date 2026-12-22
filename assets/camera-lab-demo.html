@@ -1,0 +1,1999 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#141515">
+<meta name="description" content="Practice exposure, focus and motion with a live 3D camera simulator.">
+<title>Camera Lab 3D · Interactive Camera</title>
+<style>
+:root{color-scheme:dark;--bg:#131414;--surface:#1b1c1c;--raise:#232424;--line:#323333;--ink:#f4f1ec;--muted:#aaa9a3;--accent:#ffbf73;--mono:"Cascadia Mono","SFMono-Regular",Consolas,monospace;--sans:"Segoe UI",system-ui,sans-serif}
+*,*::before,*::after{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px}button,input,select{font:inherit}button,select{color:inherit}button{cursor:pointer}button:disabled{opacity:.48;cursor:default}button:focus-visible,input:focus-visible,select:focus-visible,canvas:focus-visible{outline:2px solid var(--accent);outline-offset:3px}button{border:1px solid var(--line);border-radius:7px;background:var(--raise);padding:8px 11px}button:hover:not(:disabled){border-color:#716251}button[aria-pressed=true]{color:var(--accent);border-color:#775d40;background:#3b2f24}button:active:not(:disabled){translate:0 1px}[hidden]{display:none!important}
+.top{border-bottom:1px solid var(--line)}.top-inner{max-width:1480px;margin:auto;padding:14px 36px;display:flex;justify-content:space-between;align-items:center;gap:12px}.brand{display:flex;align-items:center;gap:11px;font-weight:650;white-space:nowrap}.brand-icon{width:36px;height:36px;border-radius:9px;background:var(--accent);display:grid;place-items:center;color:#211a14;font-size:24px;line-height:1}.brand small{color:var(--muted);font-size:13px;font-weight:400;margin-left:7px}.top-actions{display:flex;gap:8px}.top-actions button{background:transparent}.top-actions span{font:12px var(--mono);color:var(--accent);margin-left:4px}
+main{max-width:1480px;margin:auto;padding:30px 36px 28px}.intro{display:flex;justify-content:space-between;align-items:end;gap:16px;margin:0 0 24px}.intro h1{font-size:clamp(31px,4.2vw,54px);font-weight:650;line-height:1.05;letter-spacing:-.065em;margin:0 0 9px}.intro p{margin:0;color:var(--muted);font-size:16px}.model{white-space:nowrap;font:12px var(--mono);letter-spacing:.06em;color:var(--muted);border:1px solid var(--line);padding:8px 10px;border-radius:5px;margin:0 0 3px}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}.visual{min-width:0}.monitor,.controls{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface)}.monitor-head,.monitor-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px}.monitor-head button,.monitor-foot button{font-size:14px;padding:6px 9px}.view-tabs,.monitor-actions{display:flex;gap:6px;flex-wrap:wrap}.view-tabs button{background:transparent;border-color:transparent}.view-tabs button[aria-pressed=true]{border-color:var(--line);background:var(--raise);color:var(--ink)}.view-tabs button:first-child::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#91db9d;margin:0 8px 1px 0}.view-tabs button:first-child:not([aria-pressed=true])::before{background:#717570}.dimensions{font:12px var(--mono);color:var(--muted);white-space:nowrap}
+.stage{position:relative;width:100%;aspect-ratio:16/9;background:#35352d;overflow:hidden;isolation:isolate}.stage canvas{display:block;width:100%;height:100%;cursor:crosshair;touch-action:pan-y}.stage.aim canvas,.stage.orbit canvas{cursor:grab;touch-action:none}.stage.drag canvas{cursor:grabbing}.stage-hud{position:absolute;inset:0;pointer-events:none;background:linear-gradient(#04040370,transparent 21%,transparent 76%,#040403ac)}.stage.orbit .stage-hud{background:linear-gradient(#04040355,transparent 22%,transparent 77%,#04040395)}.stage-top,.stage-bottom{position:absolute;left:18px;right:18px;display:flex;align-items:center;justify-content:space-between;gap:15px;text-shadow:0 1px 4px #000}.stage-top{top:15px}.stage-bottom{bottom:15px}.stage-chip{font:12px var(--mono);letter-spacing:.04em;border-radius:4px;background:#101010a0;border:1px solid #ffffff30;padding:6px 8px}.recording{color:#ff8d80}.stage-values{font:13px var(--mono);display:flex;gap:13px}.stage-values strong{font-weight:500}.stage-hint{font-size:13px;color:#f2ece0;text-align:right}.grid{position:absolute;inset:0;background:linear-gradient(90deg,transparent calc(33.333% - .5px),#ffffff45 calc(33.333% - .5px),#ffffff45 calc(33.333% + .5px),transparent calc(33.333% + .5px),transparent calc(66.667% - .5px),#ffffff45 calc(66.667% - .5px),#ffffff45 calc(66.667% + .5px),transparent calc(66.667% + .5px)),linear-gradient(transparent calc(33.333% - .5px),#ffffff45 calc(33.333% - .5px),#ffffff45 calc(33.333% + .5px),transparent calc(33.333% + .5px),transparent calc(66.667% - .5px),#ffffff45 calc(66.667% - .5px),#ffffff45 calc(66.667% + .5px),transparent calc(66.667% + .5px))}.focus-box{position:absolute;width:8%;aspect-ratio:1;left:50%;top:48%;transform:translate(-50%,-50%);color:#a5f3be;filter:drop-shadow(0 1px 2px #0009);background:linear-gradient(currentColor,currentColor) left top/24% 2px,linear-gradient(currentColor,currentColor) right top/24% 2px,linear-gradient(currentColor,currentColor) left bottom/24% 2px,linear-gradient(currentColor,currentColor) right bottom/24% 2px,linear-gradient(currentColor,currentColor) left top/2px 24%,linear-gradient(currentColor,currentColor) right top/2px 24%,linear-gradient(currentColor,currentColor) left bottom/2px 24%,linear-gradient(currentColor,currentColor) right bottom/2px 24%;background-repeat:no-repeat}.focus-box.pending{color:#ffd486}.focus-box.failed{color:#ff8d80}.flash{background:#fff;position:absolute;inset:0;pointer-events:none;opacity:0}.flash.fire{animation:flash .34s ease-out}@keyframes flash{0%{opacity:.75}100%{opacity:0}}.countdown{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:700 68px var(--sans);text-shadow:0 2px 10px #000}.stage-error{position:absolute;inset:0;display:grid;place-items:center;padding:40px;text-align:center;background:#242523;color:var(--muted);z-index:2}.monitor:fullscreen{border:0;display:flex;flex-direction:column;justify-content:center;border-radius:0;background:#101111}.monitor:fullscreen .stage{aspect-ratio:auto;flex:1;min-height:0}
+.scenes{margin-top:19px}.scenes h2,.controls h2{font-size:16px;margin:0;font-weight:650}.scene-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:10px}.scene{display:flex;align-items:center;gap:10px;text-align:left;min-width:0;background:var(--surface);padding:8px;font-size:14px}.scene[aria-pressed=true]{background:#27221d}.scene-icon{width:36px;height:34px;border-radius:4px;display:grid;place-items:center;flex:none;color:white;font-size:18px}.studio{background:linear-gradient(140deg,#958268,#514536)}.night{background:linear-gradient(140deg,#2c6081,#462752)}.motion{background:linear-gradient(140deg,#a26034,#3b484b)}.scene small{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+.controls-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:15px 16px;border-bottom:1px solid var(--line)}.reset{border:0;background:transparent;color:var(--muted);font-size:13px;padding:4px 3px}.control-body{padding:13px 16px}.mode-label{font-size:13px;color:var(--muted);display:block;margin-bottom:7px}.modes{display:grid;grid-template-columns:1.45fr repeat(4,1fr);gap:5px}.modes button{font:13px var(--mono);padding:7px 2px}.mode-note{color:var(--muted);font-size:12px;line-height:1.35;min-height:17px;margin:6px 0 0}.sliders{display:grid;gap:13px;border-block:1px solid var(--line);margin:12px 0 11px;padding:12px 0}.slider{min-width:0}.slider label{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px}.slider output{font:13px var(--mono);color:var(--accent);white-space:nowrap}.slider input{width:100%;appearance:none;height:4px;margin:12px 0 6px;border-radius:20px;background:linear-gradient(90deg,var(--accent) var(--fill,50%),#414140 var(--fill,50%));cursor:ew-resize;display:block}.slider input::-webkit-slider-thumb{appearance:none;width:13px;height:13px;border-radius:50%;background:#ffce92;border:1px solid #ffdbac;box-shadow:0 0 0 2px #222}.slider input::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:#ffce92;border:1px solid #ffdbac}.slider input:disabled{opacity:.4;cursor:default}.ends{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;line-height:1.15}.meter-row{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px}.meter-row output{font:12px var(--mono);color:var(--accent);white-space:nowrap}.meter{height:9px;position:relative;background:linear-gradient(90deg,#414140 1px,transparent 1px) repeat-x;background-size:12.5% 100%;border-inline-end:1px solid #414140;margin-top:6px}.meter::after{content:"";position:absolute;left:50%;height:100%;width:1px;background:#a1988c}.meter i{position:absolute;left:var(--needle,50%);height:100%;width:4px;border-radius:2px;background:var(--accent);transform:translateX(-50%);z-index:1;transition:left .14s}
+.tweaks{margin:11px 0 0;border-top:1px solid var(--line);padding-top:9px}.tweaks summary{font-size:14px;cursor:pointer;color:#dedbd5}.tweaks-inner{margin-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:8px}.tweaks-inner label{font-size:12px;color:var(--muted);display:grid;gap:4px;min-width:0}.tweaks-inner select{font-size:13px;width:100%;border:1px solid var(--line);background:#252626;border-radius:5px;padding:6px 18px 6px 6px;appearance:none;background-image:linear-gradient(45deg,transparent 50%,#c1bdb6 50%),linear-gradient(135deg,#c1bdb6 50%,transparent 50%);background-position:right 10px center,right 6px center;background-size:4px 5px;background-repeat:no-repeat}.tweaks-inner .slider{grid-column:1/-1;padding-top:4px}
+.capture-panel{border-top:1px solid var(--line);padding:12px 16px 14px;background:#1e1e1e}.capture-row{display:flex;gap:6px;margin-bottom:9px}.capture-row button{flex:1;font-size:13px;padding:6px}.capture{width:100%;display:flex;justify-content:center;align-items:center;gap:8px;background:var(--accent);color:#231a13;border:1px solid #ffcf97;font-weight:700;padding:10px;min-height:44px}.capture:hover:not(:disabled){background:#ffd29c}.capture.is-recording{background:#ff9585;color:#261511}.capture .shutter-icon{width:16px;height:16px;border:1.5px solid currentColor;display:grid;place-items:center;border-radius:50%}.capture .shutter-icon::after{content:"";display:block;width:8px;height:8px;border-radius:50%;background:currentColor}.status{color:var(--muted);font-size:12px;min-height:17px;margin:7px 0 0;line-height:1.35}
+.hist{position:absolute;right:17px;bottom:45px;width:140px;height:65px;border:1px solid #ffffff40;border-radius:4px;background:#151515bd;pointer-events:none}.stage .hist{width:140px;height:65px}
+dialog{width:min(720px,calc(100% - 32px));background:var(--surface);border:1px solid #514840;border-radius:12px;color:var(--ink);padding:18px;max-height:88vh}dialog::backdrop{background:#000b;backdrop-filter:blur(5px)}.dialog-head{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:14px}.dialog-head h2{font-size:21px;margin:0}.dialog-head button{padding:5px 9px}.gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.gallery button{padding:0;overflow:hidden;text-align:left;font-size:12px}.gallery img,.gallery video{width:100%;aspect-ratio:16/10;object-fit:cover;display:block;background:#101010}.gallery span{display:block;padding:7px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.review img,.review video{width:100%;max-height:55vh;object-fit:contain;background:#111;border-radius:6px}.review-meta{color:var(--muted);font:13px var(--mono);line-height:1.5}.review-actions{display:flex;gap:8px;flex-wrap:wrap}.review-actions a{display:inline-flex;text-decoration:none;color:var(--accent);border:1px solid var(--line);border-radius:7px;padding:8px 11px}.help li{margin:.65em 0;line-height:1.5;color:#d5d0c8}.help kbd{font:13px var(--mono);border:1px solid var(--line);border-radius:4px;padding:2px 4px;color:var(--accent)}.help p,.empty{color:var(--muted);line-height:1.55}
+@media(max-width:1040px){.workspace{grid-template-columns:minmax(0,1fr) 300px;gap:14px}.top-inner,main{padding-inline:22px}.scene small{display:none}}@media(max-width:760px){.workspace{grid-template-columns:1fr}.intro{margin-bottom:15px}.scene small{display:block}.controls{margin-top:4px}.stage{min-height:0}.model{display:none}}@media(max-width:480px){.top-inner,main{padding-inline:12px}.top-inner{padding-block:9px}.brand small,.stage-hint,.scene small,.dimensions{display:none}main{padding-top:22px}.intro p{font-size:14px}.monitor-head,.monitor-foot{padding:7px}.monitor-head button,.monitor-foot button{font-size:12px;padding:6px}.scene{font-size:12px;gap:5px;padding:6px}.scene-icon{width:24px;height:25px;font-size:14px}.stage-top,.stage-bottom{left:9px;right:9px}.stage-top{top:8px}.stage-bottom{bottom:8px}.stage-values{font-size:12px;gap:8px}.stage .hist{width:92px;height:48px;right:8px;bottom:30px}}
+@media(min-width:761px){.top-inner{padding-block:10px}main{padding-top:17px}.intro{margin-bottom:15px}.intro h1{font-size:clamp(31px,4vw,49px);margin-bottom:7px}.stage{max-height:56vh}.monitor:fullscreen .stage{max-height:none}.controls-head{padding-block:12px}.control-body{padding-block:11px}.sliders{gap:10px;margin-block:9px;padding-block:8px}.slider input{margin-top:10px}.capture-panel{display:grid;grid-template-columns:minmax(115px,.8fr) minmax(0,1fr);gap:7px 9px;align-items:center}.capture-row,.status{margin:0}.status{grid-column:1/-1}.capture{min-height:39px;padding:7px;font-size:14px}.capture-row button{padding:7px 3px}.monitor-head,.monitor-foot{padding-block:8px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+.camera-touch{position:absolute;top:0;left:0;width:520px;height:330px;transform-origin:0 0;z-index:3;isolation:isolate;border:2px solid #718283;border-radius:12px;background:#161e22;overflow:hidden;color:#fff;font:22px var(--sans);touch-action:manipulation}
+.camera-touch canvas{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;touch-action:manipulation}.camera-touch .touch-histogram{top:56px;right:10px;bottom:auto;left:auto;width:108px;height:46px;pointer-events:none;border:1px solid #ffffff56;background:#101214be;border-radius:5px}.camera-touch .grid,.camera-touch .focus-box{pointer-events:none}.camera-touch .focus-box{width:12%}.camera-touch .flash{z-index:6}
+.touch-home{position:absolute;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(#0008,transparent 28%,transparent 70%,#000c)}.touch-bar,.touch-bottom,.touch-panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px}.touch-bar strong{margin-left:auto;font:600 17px var(--mono);padding:0 5px}.touch-bottom{align-items:end}.touch-bottom>div:first-child{font:17px var(--mono);text-shadow:0 1px 4px #000}.touch-buttons{display:flex;gap:6px;flex:none}.camera-touch button,.camera-touch select{border:1px solid #ffffff48;border-radius:7px;background:#172125e8;color:#fff;padding:5px 10px;min-height:36px;font:600 20px var(--sans);pointer-events:auto}.camera-touch button:hover{background:#39454a}.camera-touch button:disabled{opacity:.65}.camera-touch .touch-shutter{background:var(--accent);color:#271b11;border-color:#ffe0b9;min-width:46px}.touch-panel{position:absolute;inset:0;display:flex;flex-direction:column;background:#111b20f7;z-index:4}.touch-panel-head{padding:6px 9px;border-bottom:1px solid #52636a}.touch-panel-head strong{font-size:21px}.touch-content{flex:1;overflow:auto;min-height:0;padding:8px 11px;overscroll-behavior:contain;touch-action:pan-y}.touch-home .touch-value-row{margin-bottom:3px}.touch-page{display:grid;gap:9px}.touch-card-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.touch-card-row button{font-size:18px;min-height:43px}.touch-control{display:grid;gap:3px;font-size:18px}.touch-control span{display:flex;justify-content:space-between;gap:6px}.touch-control output,.touch-control b{color:var(--accent)}.touch-control input{width:100%;height:27px;accent-color:var(--accent);touch-action:none;margin:0}.touch-control select{width:100%;min-height:34px;font-size:18px;padding-block:3px}.touch-control-columns{display:grid;grid-template-columns:1fr 1fr;gap:9px}.touch-status{position:absolute;z-index:5;top:18%;left:10%;right:10%;margin:auto;padding:5px 10px;max-width:440px;border-radius:5px;background:#172326ed;border:1px solid #ffffff40;text-align:center;color:#fff;font-size:18px;pointer-events:none}.touch-countdown{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:white;text-shadow:0 1px 6px #111;font-size:62px;font-weight:800;pointer-events:none;z-index:6}.touch-content p{margin:3px 0 10px;font-size:20px;line-height:1.45}.touch-content .touch-preview{display:block;width:100%;height:155px;object-fit:contain;background:#0c1012}.touch-content .touch-items{display:grid;gap:7px}.touch-content .touch-items button{text-align:left}.touch-content a{color:var(--accent);font-size:19px;display:inline-block;padding:8px}.body-controls{position:absolute;inset:0;pointer-events:none;z-index:4}.body-control{position:absolute;transform:translate(-50%,-50%);border-radius:50%;background:#10171fa8;color:#ffd08e;border:1px solid #ffc77b90;height:23px;width:23px;min-width:0;padding:0;display:grid;place-items:center;font:700 11px var(--mono);pointer-events:auto;box-shadow:0 0 0 2px #10101088}.body-control.nav-button{width:15px;height:15px;font-size:9px}.body-control:hover,.body-control:focus-visible{background:var(--accent);color:#211a14}.body-control[data-camera="shutter"]{height:29px;width:29px;background:var(--accent);border-color:#ffe1bc;color:#2e2116}.body-control[data-camera="shutter"]:hover{background:#ffe3b8}.stage .stage-hud{z-index:1}.stage.orbit .stage-hud{z-index:2}.stage.orbit .countdown,.stage.orbit>.flash{display:none}.scene-options{grid-template-columns:repeat(4,minmax(0,1fr))}.lake{background:linear-gradient(142deg,#398d90,#233c53)}.view-tabs button:first-child::before{content:none}.view-tabs button[aria-pressed=true]{color:var(--accent)}.stage.aim .camera-touch canvas{cursor:grab;touch-action:none}.stage.aim.drag .camera-touch canvas{cursor:grabbing}.monitor-foot .monitor-actions{flex-wrap:wrap}.stage:not(.orbit){width:min(100%,88.24vh);aspect-ratio:520/330;max-height:56vh;margin-inline:auto}.monitor:fullscreen .stage:not(.orbit){width:min(100%,calc((100vh - 90px)*520/330));max-height:calc(100vh - 90px)}.camera-touch .focus-box.pending{color:#ffcf80}.camera-touch .focus-box.failed{color:#ff8d80}.touch-content button[aria-pressed=true]{background:#58412f;color:#ffd291;border-color:#ddae78}
+@media(max-width:620px){.stage:not(.orbit){width:100%}.scene-options{grid-template-columns:repeat(2,minmax(0,1fr))}.stage.orbit{aspect-ratio:4/3}.body-control{width:19px;height:19px;font-size:10px}.body-control[data-camera="shutter"]{width:23px;height:23px}}
+
+
+.intro h1{font-size:clamp(24px,3.25vw,42px);letter-spacing:-.045em}.intro p{font-size:14px}.scene-icon,.scene small{display:none}.scene{justify-content:center;text-align:center;padding:7px 9px}.scenes{margin-top:13px}.scene-options{gap:6px;margin-top:6px}.monitor-head .dimensions{opacity:.82}.monitor-foot{gap:8px}.monitor-foot button{padding:5px 8px}.touch-bar,.touch-bottom{padding:9px 10px}.touch-home .touch-value-row{white-space:nowrap}.touch-home .touch-bottom{gap:5px}.touch-buttons{gap:4px}.touch-home .touch-buttons button{font-size:16px;padding:4px 8px}.touch-home .touch-shutter{min-width:68px}.camera-touch{border:2px solid #2f373a;border-radius:8px;background:#10171a}.touch-content .touch-control>span{font-weight:600;line-height:1.16}.touch-content .touch-control>span output{font-size:16px}.touch-content .touch-control output{white-space:nowrap}.touch-panel{background:#101518fc}.touch-panel-head{background:#171e23}.touch-card-row button{background:#202a30}.touch-control-columns{column-gap:14px}.touch-control input{height:29px}.body-controls{z-index:4}.top-keys{position:absolute;inset:0;pointer-events:none}.rear-keys{position:absolute;top:0;left:0;width:290px;height:465px;transform-origin:0 0;display:flex;flex-direction:column;gap:9px;padding:13px 16px;pointer-events:none;border-radius:26px;background:linear-gradient(140deg,#101418eb,#191e22ee);box-shadow:inset 0 0 0 2px #363c413d;color:#f2f3f4}.key-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.key-row.single{grid-template-columns:1fr}.key-row.dial-row{grid-template-columns:.8fr 1.5fr .8fr;align-items:center;text-align:center}.dial-row span{font:600 16px var(--mono);color:#d8dddf;white-space:nowrap}.rear-key{border:2px solid #586069;border-radius:8px;background:linear-gradient(#383f46,#232a30);color:#f7f9fa;min-height:44px;padding:4px 5px;white-space:nowrap;font:700 20px var(--sans);pointer-events:auto;box-shadow:0 3px 0 #07090a}.rear-key:hover,.rear-key:focus-visible,.rear-key[aria-pressed=true]{background:#3c3430;color:#ffd497;border-color:#efb875}.rear-key:active{transform:translateY(2px);box-shadow:0 1px #000}.rear-key[data-camera="switchCapture"]{font-size:18px}.key-pad{align-self:center;display:grid;grid-template:repeat(3,42px)/repeat(3,48px);gap:2px;background:#111519;border-radius:50%;border:2px solid #535a61;padding:5px}.key-pad .rear-key{min-height:0;border-width:1.5px;font-size:20px;border-radius:12px}.key-pad [data-camera="up"]{grid-area:1/2}.key-pad [data-camera="left"]{grid-area:2/1}.key-pad [data-camera="set"]{grid-area:2/2;background:#4a5159}.key-pad [data-camera="right"]{grid-area:2/3}.key-pad [data-camera="down"]{grid-area:3/2}.top-keys .body-control{border-radius:6px;width:auto;min-width:55px;height:25px;padding:3px 7px;font:700 10px var(--mono);white-space:nowrap}.top-keys .body-control[data-camera="shutter"]{height:29px;min-width:66px}.canon-mark{position:absolute;transform:translate(-50%,-50%);color:#e9eaec;font:bold 17px Georgia,serif;pointer-events:none;text-shadow:0 2px 2px #111}.touch-items .thumb-row{display:flex;align-items:center;gap:8px}.touch-items .thumb-row img{width:66px;height:43px;object-fit:cover}.touch-review-scroll{height:152px;overflow:auto;background:#0c1012}.touch-review-scroll .touch-preview{width:var(--review-size,100%);height:var(--review-size,100%);max-width:none;object-fit:contain}
+@media(max-width:620px){.top-keys .body-control{font-size:9px;min-width:36px;height:21px}.top-keys .body-control[data-camera="shutter"]{height:24px;min-width:51px}}
+
+
+.controls-head{padding:16px 18px}.controls h2{font-size:19px}.controls>.control-body{padding:14px 18px 15px}.quick-body{display:grid;gap:12px}.easy-switch,.quick-body .capture-row,.quick-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0}.easy-switch{padding:4px;background:#111212;border:1px solid var(--line);border-radius:9px;gap:4px}.easy-switch button,.quick-body .capture-row button,.quick-actions button{min-height:44px;font-size:15px;font-weight:600}.easy-switch button{background:transparent;border-color:transparent}.easy-switch button[aria-pressed=true]{background:#503727;border-color:#d09864;color:#ffe0b9}.quick-note{font-size:14px;color:#d1ccc4;margin:0;line-height:1.4}.quick-sliders{gap:13px;margin:0;padding:10px 0 5px;border-block:0}.quick-sliders .slider label{min-height:24px;font-size:16px;font-weight:650}.quick-sliders .slider output{font-size:14px}.quick-sliders .slider input{height:31px;margin:4px 0 1px;background:none;accent-color:var(--accent);appearance:auto}.quick-sliders .ends{font-size:13px}.quick-actions button[aria-pressed=true]{color:#ffe0b9}.quick-body .capture{min-height:52px;font-size:17px}.quick-body .status{font-size:14px;margin:-4px 0 0;color:#e1dcd3;min-height:20px}.advanced-controls{border-top:1px solid var(--line)}.advanced-controls>summary{cursor:pointer;padding:13px 18px;font-weight:650;min-height:44px}.manual-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-weight:650}.view-options{position:relative}.view-options summary{display:flex;align-items:center;cursor:pointer;min-height:36px;padding:5px 9px;border:1px solid var(--line);border-radius:7px;font-size:14px}.view-options summary::after{content:"▾";margin-left:6px;font-size:12px}.view-options-menu{position:absolute;right:0;top:calc(100% + 4px);z-index:12;display:grid;gap:4px;width:152px;padding:6px;background:#212222;border:1px solid #555;border-radius:8px;box-shadow:0 6px 19px #0008}.monitor{overflow:visible}.monitor-head{border-radius:12px 12px 0 0}.monitor-foot button{min-height:36px}.touch-quick{gap:9px}.touch-quick .touch-control{font-size:24px}.touch-quick .touch-control output{font-size:21px}.touch-quick .touch-control input{height:32px}.touch-quick .touch-card-row button{min-height:43px;font-size:21px}.touch-quick p{font-size:18px;margin:0;color:#eee7de}.touch-quick .touch-main-shot{background:var(--accent);color:#251a10;border-color:#ffc784}.touch-quick .touch-main-shot:hover{background:#ffce90}.touch-menu-footer{display:grid}.touch-menu-footer button{font-size:19px}.controls h2,.touch-panel-head strong{letter-spacing:-.02em}
+.workspace{grid-template-areas:"visual controls" "scenes controls";row-gap:12px}.visual{grid-area:visual}.controls{grid-area:controls}.scenes{grid-area:scenes;margin-top:0}.controls{scroll-margin-top:12px}
+@media(max-width:760px){.workspace{gap:13px;grid-template-areas:"visual" "controls" "scenes"}.stage.orbit{aspect-ratio:1.5}.monitor-foot .monitor-actions{gap:3px}.controls>.control-body{padding:13px 16px 15px}.quick-body{gap:10px}.monitor-foot button,.view-options summary{min-height:40px}}
+
+
+.touch-live-top{padding:7px 10px;gap:8px;background:linear-gradient(#080c10d9,#080c1070)}.touch-live-top strong{font:700 22px var(--sans);padding:0 5px;text-shadow:0 1px 3px #111}.touch-live-top button{font-size:21px;min-height:40px}.touch-live-bottom{display:grid;gap:5px;padding:7px 10px 10px;background:linear-gradient(#090e12a8,#090e12ee 40%);pointer-events:none}.lcd-sliders{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.lcd-sliders .touch-control{pointer-events:auto;font-size:22px;font-weight:650}.lcd-sliders .touch-control span{white-space:nowrap}.lcd-sliders .touch-control output{font:600 17px var(--mono);align-self:center}.lcd-sliders .touch-control input{height:25px}.lcd-action-row{display:grid;grid-template-columns:1fr 1fr 1.65fr;gap:8px}.lcd-action-row button{font-size:23px;min-height:42px;line-height:1.13}.lcd-action-row button[aria-pressed=true]{background:#62482f;border-color:#ffca87}.lcd-action-row button[hidden]{display:none}.lcd-action-row:has([data-camera="quickTimer"][hidden]){grid-template-columns:1fr 1.65fr}
+@media(max-width:760px){
+  .top-inner{padding-block:7px}.top-inner .brand-icon{width:31px;height:31px}.intro{margin-bottom:9px}.intro h1{font-size:clamp(22px,4.6vw,32px);margin-bottom:4px}main{padding-top:12px}.workspace{gap:8px}.stage.orbit{aspect-ratio:2.05}.stage.orbit .stage-hud{background:linear-gradient(#05050419,transparent 24%,transparent 84%,#04040326)}.monitor-head,.monitor-foot{padding-block:5px}.monitor-foot button,.view-options summary{min-height:35px}.controls{margin-top:0}.controls-head{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);padding:0;border:0;white-space:nowrap}.controls>.quick-body{padding:10px 11px 8px}.quick-body{grid-template-columns:1fr 1fr;gap:8px;align-items:center}.quick-body>.capture-row{grid-column:1;grid-row:1;gap:4px}.quick-body>.capture{grid-column:2;grid-row:1;min-height:45px;font-size:16px}.quick-sliders{grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:1fr 1fr;gap:13px;margin:0;padding:1px 0}.quick-body .quick-note{grid-column:1/-1}.quick-body #quickNote{display:none}.quick-actions{grid-column:1/-1;grid-row:3;gap:5px}.quick-body .status{grid-column:2;grid-row:4;margin:0;padding-left:1px;font-size:12px}.quick-body .easy-switch{grid-column:1;grid-row:4;padding:2px}.quick-body:has(#manualBrightnessNote:not([hidden])) .easy-switch,.quick-body:has(#manualBrightnessNote:not([hidden])) .status{grid-row:5}.quick-body .easy-switch button{min-height:32px;font-size:13px;padding:3px}.quick-body .capture-row button{font-size:14px;padding:5px 3px}.quick-sliders .slider label{font-size:15px}.quick-sliders .slider output,.quick-sliders .ends{font-size:11px}.quick-actions button{min-height:41px}
+}
+
+
+:root{--bg:#111212;--surface:#1b1c1d;--raise:#242627;--line:#353737;--accent:#ffc484}
+body{min-height:100svh}.top{background:#151617}.top-inner{padding:8px 24px;max-width:1350px}.brand h1{margin:0;font-size:17px;line-height:1.12;letter-spacing:-.025em}.brand .model-name{display:block;font-size:12px;font-weight:400;color:#c0bdb6;margin-top:2px}.top-actions button{min-height:36px}.brand-icon{width:34px;height:34px}
+main{max-width:1360px;margin-inline:auto;padding:10px 18px 15px}.workspace{width:min(100%,clamp(680px,calc((100svh - 175px)*1.576),1280px));margin-inline:auto;display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"visual" "controls";gap:9px;align-items:start}.visual,.controls{min-width:0}.monitor{border-radius:11px;overflow:visible;background:#151617}.monitor-head{display:flex;justify-content:space-between;align-items:center;gap:5px;min-height:44px;padding:5px 8px}.view-tabs{gap:3px;flex-wrap:nowrap}.view-tabs button,.view-tools button,.view-options summary,.scene-select select{min-height:34px;font-size:14px;border-radius:6px}.view-tabs button{padding-inline:10px;color:#d1cec7;white-space:nowrap}.view-tabs button[aria-pressed=true]{background:#3a2c21;border-color:#785840;color:#ffdaac}.view-tools{gap:5px;align-items:center;flex-wrap:nowrap}.view-tools button{background:#252728;padding-inline:9px}.view-tools button[aria-pressed=true]{background:#483427;color:#ffd5a6}.view-tools #expand,.view-tools .view-options summary{padding:3px 8px;font-size:19px;width:34px;justify-content:center}.view-tools .view-options summary::after{content:none}.view-options-menu{width:145px}.scene-select{display:flex;align-items:center;gap:7px;font-size:13px;color:#d3d0ca}.scene-select select{color:#fff;background:#292b2c;border:1px solid #464849;padding:4px 6px;max-width:122px}.scene-select select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.stage:not(.orbit),.stage.orbit{width:100%;max-height:none;aspect-ratio:520/330;margin:0;border-radius:0 0 10px 10px}.stage:not(.orbit) .stage-hud{background:linear-gradient(#0a0a0824,transparent 18%,transparent 83%,#05050666)}.stage.orbit .stage-hud{background:linear-gradient(#07080a18,transparent 25%,transparent 85%,#0a0a0830)}.stage-hint{font-size:14px;color:#fff;padding:5px 9px;border-radius:5px;background:#101114a8}.stage-bottom{bottom:11px}.stage-top{top:11px}.stage-chip{font-size:12px;background:#121314a8}.stage:not(.orbit) .stage-values:empty{display:none}.stage:not(.orbit) .stage-bottom:has(.stage-values:empty){justify-content:flex-end}
+.controls{margin:0;border-radius:10px}.controls-head,.quick-body #quickNote{position:absolute;width:1px;height:1px;padding:0;border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.controls>.quick-body{display:grid;grid-template-columns:minmax(128px,1.1fr) minmax(208px,2.42fr) minmax(135px,1.25fr) minmax(130px,1.1fr);grid-template-areas:"kind sliders actions shutter" "mode status status status";gap:6px 11px;align-items:center;padding:8px 10px}.quick-body>.capture-row{grid-area:kind;gap:4px;margin:0}.quick-body .capture-row button,.quick-actions button{min-height:40px;padding:4px 6px;font-size:14px;white-space:nowrap}.quick-sliders{grid-area:sliders;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0;padding:0}.quick-sliders .slider label{font-size:15px;min-height:20px}.quick-sliders .slider output{font-size:12px}.quick-sliders .slider input{height:23px;margin:0;background:none}.quick-sliders .ends{font-size:11px}.quick-actions{grid-area:actions;display:flex;gap:4px}.quick-actions button{flex:1}.quick-body>.capture{grid-area:shutter;min-height:48px;font-size:16px;white-space:nowrap;padding-inline:8px}.quick-body .easy-switch{grid-area:mode;padding:2px;gap:2px}.quick-body .easy-switch button{min-height:30px;font-size:13px;padding:2px 3px}.quick-body .status{grid-area:status;margin:0;font-size:13px;color:#c8c7c3;padding:0}.quick-body #manualBrightnessNote{grid-area:auto / 1 / auto / -1;font-size:13px}
+#workspace.is-expanded{position:fixed;inset:0;z-index:21;border:0}.preview-expanded{overflow:hidden}
+#workspace.is-expanded{background:var(--bg);width:100%;height:100%;padding:8px 12px;overflow:auto;align-content:safe center;justify-content:center}
+#workspace.is-expanded>.visual,#workspace.is-expanded>.controls{width:min(100%,calc((100svh - 115px)*1.576));margin:auto}
+@media(max-width:760px){
+ .top-inner{padding:6px 11px}.brand-icon{width:30px;height:30px}.brand h1{font-size:16px}.brand .model-name{font-size:11px}.top-actions{gap:4px}.top-actions button{min-height:34px;padding-inline:7px;font-size:13px}main{padding:7px 9px 12px}.workspace{gap:7px}.monitor-head{padding:4px 5px}.scene-select span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.view-tools,.view-tabs{gap:3px}.view-tabs button,.view-tools button,.scene-select select{font-size:12px;padding-inline:5px}.view-tools #expand,.view-tools .view-options summary{width:29px;font-size:17px;padding-inline:4px}.scene-select select{max-width:104px}.stage-bottom{bottom:6px;right:7px;left:7px}.stage-hint{font-size:12px}
+ .controls>.quick-body{grid-template-columns:1fr 1fr;grid-template-areas:"kind shutter" "sliders sliders" "actions actions" "mode status";gap:8px;padding:8px}.quick-body .capture-row button,.quick-actions button{min-height:42px}.quick-body>.capture{min-height:44px}.quick-sliders{padding:0 1px}.quick-sliders .slider input{height:28px}.quick-body .easy-switch button{min-height:34px}.quick-body .status{font-size:12px}.quick-actions button{min-height:40px}
+ #workspace.is-expanded{padding:5px;align-content:start}#workspace.is-expanded>.visual,#workspace.is-expanded>.controls{width:100%}
+}
+@media(max-width:370px){.view-tools #expand,.view-tools .view-options summary{width:25px}.scene-select select{max-width:91px}.view-tabs button{padding-inline:4px}.monitor-head{gap:2px}}
+
+
+.controls{overflow:visible;background:#17191ae6}.controls>.quick-body{position:relative;grid-template-columns:max-content minmax(0,1fr) minmax(132px,195px);grid-template-areas:"kind actions shutter";gap:5px 10px;padding:6px 8px}.quick-body .quick-actions{justify-self:center;align-items:center}.quick-actions button{flex:none;padding-inline:12px}.quick-body .capture-row button,.quick-actions button,.shooting-adjust>summary{min-height:40px}.quick-body>.capture{min-height:44px}.quick-body .status{grid-area:auto;grid-column:1/-1;grid-row:2;min-height:0;padding:0 3px}.quick-body .status:empty{display:none}.shooting-adjust>summary,.camera-touch .lcd-adjust>summary{list-style:none;display:flex;align-items:center;justify-content:center;cursor:pointer;user-select:none;white-space:nowrap;background:#07090b8c;color:#fff;border:1px solid #6d73787f;border-radius:6px;font-weight:650}.shooting-adjust>summary{font-size:14px;padding:4px 9px}.shooting-adjust>summary::-webkit-details-marker,.lcd-adjust>summary::-webkit-details-marker{display:none}.shooting-adjust[open]>summary,.lcd-adjust[open]>summary{color:#ffe2b3;border-color:#ffcd92;background:#3d2d21da}.shooting-adjust>summary:focus-visible,.lcd-adjust>summary:focus-visible{outline:2px solid #ffc484;outline-offset:2px}
+.adjust-drawer{position:absolute;left:50%;bottom:calc(100% + 12px);transform:translateX(-50%);width:min(385px,calc(100vw - 35px));z-index:12;padding:10px 13px;border:1px solid #c9d1d78c;border-radius:10px;background:#0b1016b3;backdrop-filter:blur(5px);box-shadow:0 4px 18px #0005;color:#fff;text-shadow:0 1px 3px #000}.adjust-drawer .quick-sliders{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding:0}.adjust-drawer .slider label{font-size:15px}.adjust-drawer .slider output{color:#ffdcab;font-size:13px}.adjust-drawer .slider input{height:30px}.adjust-drawer .slider .ends{color:#f4f3ee;font-size:12px}.adjust-drawer #manualBrightnessNote{margin-top:4px;color:#f3f1e9;font-size:12px}.view-options-menu .easy-switch{position:static;display:grid;gap:2px;padding:2px;margin:0 0 3px;grid-template-columns:1fr 1.4fr}.view-options-menu .easy-switch button{padding-inline:4px;min-height:31px;font-size:13px}.view-tools .view-options-menu{background:#13171bea;backdrop-filter:blur(5px);width:150px}
+.stage-hud{background:none!important}.stage-hint,.stage-chip{background:#0b10168c;color:white;text-shadow:0 1px 3px #000}.stage.orbit .stage-hud{background:none!important}.preview-loading{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:8px 12px;border-radius:6px;background:#10151bb3;color:#fff;font-size:14px;pointer-events:none;white-space:nowrap}.touch-live-top,.touch-live-bottom{background:#090e1278;text-shadow:0 1px 3px #000}.touch-live-top button,.lcd-action-row button:not(.touch-shutter){background:#10161da1}.touch-live-bottom{position:relative;padding-top:5px}.camera-touch .touch-home{background:none}.lcd-action-row{grid-template-columns:1fr 1fr 1fr 1.55fr}.lcd-action-row:has([data-camera="quickTimer"][hidden]){grid-template-columns:1fr 1fr 1.55fr}.camera-touch .lcd-adjust>summary{min-height:42px;font-size:22px;pointer-events:auto}.lcd-adjust .lcd-sliders{position:absolute;left:8px;right:8px;bottom:calc(100% + 4px);padding:6px 9px;border:1px solid #e2eaef78;border-radius:7px;background:#0b1118b3;color:#fff;backdrop-filter:blur(4px);text-shadow:0 1px 3px #000}.lcd-adjust .lcd-sliders output{color:#ffe2b3}
+@media(max-width:760px){
+ .controls>.quick-body{grid-template-columns:max-content minmax(0,1fr);grid-template-areas:"kind shutter" "actions actions";gap:6px;padding:6px}.quick-body .status{grid-row:3;font-size:12px}.quick-actions button{flex:1}.quick-body .quick-actions{justify-self:stretch;gap:5px}.shooting-adjust{flex:1}.shooting-adjust>summary{width:100%}.quick-body>.capture{min-height:42px}.adjust-drawer{bottom:calc(100% + 8px);padding:8px 9px}.adjust-drawer .quick-sliders{gap:10px}
+}
+
+#view,#sensor,.stage #sensor{cursor:grab;touch-action:none}.stage.drag #view,.stage.drag #sensor{cursor:grabbing}
+@media(max-width:760px){.view-tools #centerButton{white-space:nowrap}.stage .stage-hint{display:block}}
+@media(max-width:420px){.monitor-head{flex-wrap:wrap}}
+.top-actions .mode-switch{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;color:#eceae4}.top-actions .mode-switch[aria-pressed=true]{background:#382a20;color:#ffdbb0;border-color:#9d7050}.top-actions .mode-switch-name{font:inherit;color:inherit;margin:0}.mode-switch i{position:relative;flex:none;width:22px;height:12px;border-radius:10px;background:#686966;border:1px solid #96968f}.mode-switch i::before{position:absolute;content:"";width:8px;height:8px;border-radius:50%;background:white;left:1px;top:1px}.mode-switch[aria-pressed=true] i{background:#e2aa73;border-color:#f3c498}.mode-switch[aria-pressed=true] i::before{background:#211813;left:11px}.top-actions .help-text{font:inherit;color:inherit;margin:0}.top-actions .help-icon{display:none;font:inherit;color:inherit;margin:0}
+@media(max-width:460px){.top-inner{gap:6px}.top-inner .brand{gap:6px}.top-actions .help-text{display:none}.top-actions .help-icon{display:inline}.top-actions .mode-switch{padding-inline:5px;gap:4px}}
+@media(max-width:345px){.top-inner .brand-icon{display:none}.top-actions{gap:3px}.top-inner .brand h1{font-size:14px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="top-inner">
+  <div class="brand"><span class="brand-icon" aria-hidden="true">◎</span><div><h1>Camera Lab 3D</h1><span class="model-name">EOS 90D simulator</span></div></div>
+  <div class="top-actions"><button id="easyMode" class="mode-switch" type="button" aria-pressed="true"><span class="mode-switch-name">Easy mode</span><i aria-hidden="true"></i></button><button id="helpButton" type="button" aria-label="Help"><span class="help-text">Help</span><span class="help-icon" aria-hidden="true">?</span></button><button id="galleryButton" type="button">Playback <span id="galleryCount">0</span></button></div>
+</div></header>
+<main>
+  <div id="workspace" class="workspace">
+    <section class="visual" aria-label="Simulation">
+      <div class="monitor" id="monitor">
+        <div class="monitor-head">
+          <div class="view-tabs" role="group" aria-label="View"><button id="liveView" aria-pressed="true">Live view</button><button id="bodyView" aria-pressed="false">3D body</button></div>
+          <div class="monitor-actions view-tools">
+            <label class="scene-select"><span>Scene</span><select id="scenePicker"><option value="3" selected>Alpine lake</option><option value="0">Studio</option><option value="1">Low light</option><option value="2">Motion</option></select></label>
+            <button id="centerButton" title="Center the shot" aria-label="Center shot" hidden>Center</button>
+            <button id="expand" title="Expand preview" aria-label="Expand preview" aria-pressed="false">⛶</button>
+            <details class="view-options"><summary title="View options" aria-label="View options">⋯</summary><div class="view-options-menu"><button id="advancedMode" aria-pressed="false">Advanced mode</button><button id="expandedPlayback" hidden>Playback</button><button id="orbitButton" aria-pressed="false" hidden>Orbit body</button><button id="rearButton" title="Return to the rear touchscreen" hidden>Show screen</button><button id="closeButton" aria-pressed="false">Full body</button><button id="gridButton" aria-pressed="false">Grid</button><button id="histButton" aria-pressed="false">Histogram</button></div></details>
+          </div>
+        </div>
+        <div class="stage" id="stage">
+          <canvas id="view" tabindex="0" aria-label="Interactive camera preview. Click to focus, or press F to focus in the center."></canvas>
+          <div id="cameraTouch" class="camera-touch" hidden aria-label="Camera touchscreen">
+            <canvas id="sensor" tabindex="0" aria-label="Camera screen. Drag or use arrow keys to aim. Tap to focus."></canvas>
+            <div id="touchGrid" class="grid" hidden></div><canvas id="touchHistogram" class="touch-histogram" width="110" height="48" aria-label="Camera luminance histogram" hidden></canvas>
+            <div id="touchFocus" class="focus-box" hidden></div>
+            <div id="touchFlash" class="flash"></div>
+            <div id="touchHome" class="touch-home">
+              <div class="touch-bar touch-live-top"><button data-camera="menu">Menu</button><strong id="touchMode">Easy</strong><button id="lcdCaptureKind" data-camera="switchCapture" aria-label="Switch photo or video">Photo</button><button data-camera="playback" aria-label="Camera playback">Playback</button></div>
+              <div class="touch-live-bottom">
+                <div class="lcd-action-row"><details id="lcdAdjust" class="lcd-adjust"><summary>Adjust</summary><div id="lcdSliders" class="lcd-sliders"></div></details><button data-camera="quickFocus">Focus</button><button data-camera="quickTimer" aria-pressed="false">Timer</button><button class="touch-shutter" data-camera="shutter" aria-label="Camera shutter">Take photo</button></div>
+              </div>
+            </div>
+            <section id="touchPanel" class="touch-panel" hidden aria-label="Camera menu"><div class="touch-panel-head"><button data-camera="back">Back</button><strong id="touchTitle"></strong><button data-camera="home">Live</button></div><div id="touchContent" class="touch-content"></div></section>
+            <span id="touchStatus" class="touch-status" aria-hidden="true" hidden></span><span id="touchCountdown" class="touch-countdown" hidden></span>
+          </div>
+          <div id="bodyControls" class="body-controls" hidden aria-label="Camera body buttons"><div id="rearKeys" class="rear-keys" aria-label="Right-hand rear controls"></div><div id="topKeys" class="top-keys" aria-label="Camera top controls"></div><span id="canonMark" class="canon-mark" hidden>Canon</span></div>
+          <div class="stage-hud">
+            <div id="grid" class="grid" hidden></div>
+            <div id="focusBox" class="focus-box" hidden></div>
+            <div class="stage-top"><span id="recordLabel" class="stage-chip recording" hidden></span></div>
+            <div class="stage-bottom"><div class="stage-values" id="stageValues"></div><span class="stage-hint" id="stageHint">Click to focus</span></div>
+          </div>
+          <canvas id="hist" class="hist" width="140" height="65" aria-label="Live luminance histogram" hidden></canvas>
+          <div id="countdown" class="countdown" hidden></div><div class="flash" id="flash"></div>
+          <div id="previewLoading" class="preview-loading" role="status">Loading live preview…</div><div class="stage-error" id="error" hidden></div>
+        </div>
+      </div>
+    </section>
+    <aside id="quickPanel" class="controls" aria-labelledby="controlsHeading">
+      <div class="controls-head"><h2 id="controlsHeading">Shooting controls</h2></div>
+      <div class="control-body quick-body">
+        <p id="quickNote" class="quick-note">The camera chooses the exposure for you.</p>
+        <div class="capture-row" role="group" aria-label="What to capture"><button id="photo" aria-pressed="true">Photo</button><button id="video" aria-pressed="false">Video</button></div>
+        <div class="quick-actions"><details id="shootingAdjust" class="shooting-adjust"><summary>Adjust</summary><div class="adjust-drawer"><div id="quickSliders" class="sliders quick-sliders"></div><p id="manualBrightnessNote" class="quick-note" hidden>Brightness uses the manual exposure settings.</p></div></details><button id="quickFocus" title="Focus on the center of the image">Focus</button><button id="quickTimer" aria-pressed="false" title="Delay the shot by two seconds">Timer</button></div>
+        <button id="capture" class="capture"><span class="shutter-icon" aria-hidden="true"></span><span id="captureLabel">Take photo</span></button>
+        <p id="status" class="status" role="status"></p>
+      </div>
+      <details class="advanced-controls" id="advancedControls" hidden><summary>Manual settings</summary><div class="control-body">
+        <div class="manual-header"><span>Exposure</span><button class="reset" id="reset">Reset settings</button></div>
+        <div class="mode-label" id="modeLabel">Exposure mode</div>
+        <div class="modes" role="group" aria-labelledby="modeLabel">
+          <button data-mode="Auto" aria-pressed="false">Auto</button><button data-mode="P" aria-pressed="false" title="Program auto">P</button><button data-mode="Tv" aria-pressed="false" title="Shutter priority">Tv</button><button data-mode="Av" aria-pressed="false" title="Aperture priority">Av</button><button data-mode="M" aria-pressed="true" title="Manual exposure">M</button>
+        </div>
+        <p id="modeNote" class="mode-note">Direct control of aperture, shutter, and ISO.</p>
+        <div class="sliders" id="sliders"></div>
+        <div class="meter-row"><span>Exposure meter</span><output id="evMeter">0.0 EV</output></div><div class="meter" id="meter" aria-hidden="true"><i></i></div>
+        <details class="tweaks"><summary>Focus, color &amp; drive</summary><div class="tweaks-inner">
+          <label>Focus mode<select id="af"><option value="single">One-Shot AF</option><option value="servo">Servo AF</option><option value="manual">Manual focus</option></select></label>
+          <label>Drive<select id="drive"><option value="single">Single</option><option value="burst">Continuous</option><option value="2">2-second timer</option><option value="10">10-second timer</option></select></label>
+          <label>White balance<select id="wb"><option>Daylight</option><option>Auto</option><option>Cloudy</option><option>Tungsten</option><option>Fluorescent</option></select></label>
+          <label>Picture style<select id="style"><option>Standard</option><option>Portrait</option><option>Landscape</option><option>Monochrome</option></select></label>
+          <label>Metering<select id="metering"><option>Evaluative</option><option>Center-weighted</option><option>Spot</option></select></label>
+          <div class="slider"><label for="focusDistance">Focus distance <output id="focusValue" for="focusDistance">4.6 m</output></label><input id="focusDistance" type="range" min="2" max="16" step=".1" value="4.6" disabled><div class="ends"><span>Near</span><span>Far</span></div></div>
+        </div></details>
+      </div>
+      </details>
+    </aside>
+  </div>
+</main>
+<dialog id="helpDialog" aria-labelledby="helpTitle"><div class="dialog-head"><h2 id="helpTitle">Using the simulator</h2><form method="dialog"><button>Close</button></form></div><div class="help">
+  <ol><li><strong>Alpine lake.</strong> Drag the live image or the 3D camera to point at another part of the scene. Zoom in to frame a mountain or tree, then tap the shutter on the camera.</li><li><strong>Studio.</strong> Click the camera, the foreground ball, or the lamp to compare focus planes. Move aperture from f/2.8 to f/16 to see the depth of field change.</li>
+  <li><strong>Low light.</strong> Raise ISO or use a slower shutter. The exposure meter and histogram help you see how much light you gain, and high ISO adds grain.</li>
+  <li><strong>Motion.</strong> Compare 1/30 and 1/1000 on the moving subject. Raise ISO or open the aperture to offset the faster shutter.</li></ol>
+  <p>Tap the live image to focus. Use <strong>3D body</strong> to explore the camera and its rear touchscreen. Use <strong>Orbit body</strong> in View options to inspect it from another angle. Turn on <strong>Easy mode</strong> in the top bar for automatic exposure and simpler controls. Turn it off when you want manual settings. Select <strong>Adjust</strong> below the preview or on the camera’s screen to open Zoom and Brightness. Focus and Timer are beside the shutter. <strong>LCD close-up</strong> enlarges the touchscreen. <kbd>Space</kbd> triggers the shutter, <kbd>F</kbd> focuses in the center, and <kbd>P</kbd> opens Playback.</p>
+  <p>Images and silent clips are rendered in your browser with simulated optics. Download captures from Playback before closing or reloading the page.</p>
+</div></dialog>
+<dialog id="playbackDialog" aria-labelledby="playbackTitle"><div class="dialog-head"><h2 id="playbackTitle">Playback</h2><form method="dialog"><button>Close</button></form></div><div id="playback"></div></dialog>
+<script>
+const vertexShader = `
+attribute vec2 position;
+varying vec2 uv;
+void main() {
+  uv = position * .5 + .5;
+  gl_Position = vec4(position, 0., 1.);
+}`;
+
+const worldShader = `
+precision highp float;
+varying vec2 uv;
+uniform vec2 resolution;
+uniform vec3 eye, target;
+uniform float clockTime, scene, hardware, field;
+
+float box(vec3 p, vec3 b, float r) {
+  vec3 q = abs(p) - b + r;
+  return length(max(q, 0.)) + min(max(q.x,max(q.y,q.z)),0.) - r;
+}
+float cyl(vec3 p, float r, float h) {
+  vec2 d = abs(vec2(length(p.xy), p.z)) - vec2(r,h);
+  return min(max(d.x,d.y),0.)+length(max(d,0.));
+}
+float ycyl(vec3 p, float r, float h) { return cyl(p.xzy,r,h); }
+float sphere(vec3 p, float r) { return length(p)-r; }
+float ell(vec3 p, vec3 r) { return (length(p/r)-1.)*min(r.x,min(r.y,r.z)); }
+vec2 choose(vec2 a, float d, float material) { return d<a.x?vec2(d,material):a; }
+vec3 rotZ(vec3 p, float a) { float c=cos(a),s=sin(a); return vec3(c*p.x+s*p.y,-s*p.x+c*p.y,p.z); }
+float ring(vec3 p,float r,float t) { return length(vec2(length(p.xy)-r,p.z))-t; }
+
+vec2 cameraModel(vec3 p) {
+  p.x=-p.x;
+  float bounds=box(p-vec3(.04,.05,.30),vec3(1.10,.64,.95),.12);
+  if(bounds>.09) return vec2(bounds,0.);
+  vec2 res=vec2(box(p,vec3(.91,.49,.247),.125),2.);
+  res=choose(res,box(p-vec3(.70,-.042,.072),vec3(.31,.439,.328),.164),3.);
+  res=choose(res,box(p-vec3(-.36,.30,.025),vec3(.54,.17,.263),.094),2.);
+  res=choose(res,box(p-vec3(.54,.452,-.08),vec3(.24,.026,.114),.025),6.);
+  vec3 hump=p-vec3(-.035,.486,.005);
+  res=choose(res,box(hump,vec3(.28-.27*clamp(hump.y,0.,.2),.126,.225),.043),2.);
+  res=choose(res,box(p-vec3(-.035,.617,-.015),vec3(.142,.019,.123),.016),4.);
+  res=choose(res,ycyl(p-vec3(-.596,.495,-.037),.195,.063),5.);
+  res=choose(res,ycyl(p-vec3(-.596,.562,-.037),.145,.009),4.);
+  res=choose(res,ycyl(p-vec3(.61,.438,.16),.132,.065),3.);
+  res=choose(res,ycyl(p-vec3(.61,.508,.16),.076,.015),4.);
+  res=choose(res,ycyl(p-vec3(.745,.437,-.12),.057,.028),5.);
+  res=choose(res,box(p-vec3(-.185,-.035,-.244),vec3(.555,.345,.043),.047),6.);
+  res=choose(res,box(p-vec3(-.185,-.035,-.282),vec3(.514,.285,.007),.025),11.);
+  res=choose(res,box(p-vec3(-.03,.391,-.25),vec3(.18,.103,.048),.035),2.);
+  res=choose(res,box(p-vec3(-.03,.391,-.301),vec3(.124,.064,.009),.024),6.);
+  res=choose(res,box(p-vec3(.645,-.015,-.251),vec3(.277,.438,.065),.064),3.);
+  res=choose(res,box(p-vec3(-.72,-.052,-.249),vec3(.026,.255,.029),.02),2.);
+  vec3 back=p-vec3(.645,-.164,-.277);
+  res=choose(res,ring(back,.139,.022),5.);
+  res=choose(res,cyl(back-vec3(0.,0.,-.021),.058,.019),4.);
+  res=choose(res,cyl(p-vec3(.60,.208,-.239),.049,.025),5.);
+  res=choose(res,cyl(p-vec3(.746,.145,-.239),.035,.025),5.);
+  res=choose(res,cyl(p-vec3(.719,-.389,-.240),.042,.020),5.);
+  res=choose(res,box(p-vec3(-.710,-.226,-.238),vec3(.046,.03,.02),.012),5.);
+  vec3 lens=p-vec3(-.08,-.055,0.);
+  res=choose(res,cyl(lens-vec3(0.,0.,.30),.407,.092),4.);
+  res=choose(res,cyl(lens-vec3(0.,0.,.48),.397,.135),5.);
+  res=choose(res,cyl(lens-vec3(0.,0.,.679),.365,.077),2.);
+  res=choose(res,cyl(lens-vec3(0.,0.,.793),.383,.059),5.);
+  res=choose(res,ring(lens-vec3(0.,0.,.856),.365,.015),4.);
+  res=choose(res,ring(lens-vec3(0.,0.,.898),.338,.012),8.);
+  res=choose(res,ring(lens-vec3(0.,0.,.873),.298,.049),2.);
+  res=choose(res,ring(lens-vec3(0.,0.,.884),.255,.009),4.);
+  res=choose(res,ell(lens-vec3(0.,0.,.879),vec3(.256,.256,.027)),7.);
+  return res;
+}
+vec3 ballCenter() { return vec3(.945 + (scene>1.5?sin(clockTime*2.8)*1.15:0.),.244,1.22); }
+
+float alpineBank(vec3 p) {
+  float edge=2.71-.32*sin(p.z*.58)-.21*sin(p.z*1.6);
+  return max(p.y-.24-.12*sin(2.2*p.x+p.z),edge-p.x)*.72;
+}
+vec2 alpine(vec3 p) {
+  vec2 res=vec2(p.y+.035,17.);
+  res=choose(res,alpineBank(p),18.);
+  vec3 rock=p-vec3(-1.58,.13,2.48);
+  res=choose(res,box(rotZ(rock,.15),vec3(.68,.29,.45),.13)+.025*sin(9.*rock.x+2.*rock.z)*sin(11.*rock.y),18.);
+  res=choose(res,ell(p-vec3(-2.27,.21,1.96),vec3(.53,.42,.46)),18.);
+  for(int i=0;i<6;i++){
+    float f=float(i);
+    float px=i<2?(-2.55-.58*f):(2.28+.35*sin(f*4.13)+.61*step(3.5,f));
+    float pz=i<2?(-1.12-2.2*f):(1.85-f*1.55);
+    float height=1.81+.52*sin(f*6.3+.8);
+    vec3 q=p-vec3(px,.13,pz);
+    float bound=box(q-vec3(0.,height*.5,0.),vec3(.75,height*.55,.74),.08);
+    if(bound>.082){res=choose(res,bound,0.);continue;}
+    res=choose(res,ycyl(q-vec3(0.,height*.44,0.),.065,height*.44),20.);
+    for(int j=0;j<5;j++){
+      float layer=float(j);
+      float y=q.y-height*(.21+layer*.145);
+      float tier=height*(.36-layer*.039);
+      float radius=(tier-y)*(.61+.025*layer);
+      float needles=.031*sin(12.*atan(q.z,q.x)+y*20.+layer);
+      float d=max(max(-y,length(q.xz)-radius+needles),y-tier)*.78;
+      res=choose(res,d,19.);
+    }
+  }
+  return res;
+}
+vec2 geometry(vec3 p) {
+  if(scene>2.5&&hardware<.5) return alpine(p);
+  vec2 res=vec2(p.y,1.);
+  vec3 camPos=vec3(0.,hardware>.5?.66:.865,0.);
+  vec2 body=cameraModel(p-camPos);
+  res=choose(res,body.x,body.y);
+  if(hardware>.5) return res;
+  res=choose(res,box(p-vec3(-.04,.167,-.09),vec3(1.24,.205,.69),.04),9.);
+  res=choose(res,box(p-vec3(-.04,.038,-.09),vec3(1.31,.06,.75),.022),8.);
+  res=choose(res,sphere(p-ballCenter(),.243),10.);
+  vec3 a=p-vec3(-1.70,0.,-.82);
+  float lampBounds=box(a-vec3(0.,.79,0.),vec3(.51,.85,.51),.06);
+  if(lampBounds<.10) {
+    res=choose(res,ycyl(a-vec3(0.,.06,0.),.345,.055),4.);
+    res=choose(res,ycyl(a-vec3(0.,.77,0.),.025,.70),12.);
+    vec3 h=a-vec3(0.,1.44,0.);
+    float radius=mix(.447,.26,clamp((h.y+.19)/.38,0.,1.));
+    float shade=max(abs(length(h.xz)-radius)-.017,abs(h.y)-.194);
+    res=choose(res,shade,13.);
+    res=choose(res,ycyl(h+vec3(0.,.169,0.),.41,.012),14.);
+    res=choose(res,abs(ring(h.xzy+vec3(0.,0.,.19),.442,.017)),12.);
+  } else res=choose(res,lampBounds,0.);
+  vec3 plant=p-vec3(1.40,0.,-1.08);
+  float plantBounds=box(plant-vec3(0.,.66,0.),vec3(.57,.72,.56),.08);
+  if(plantBounds<.10) {
+    float pr=mix(.22,.305,clamp(plant.y/.43,0.,1.));
+    res=choose(res,max(length(plant.xz)-pr,abs(plant.y-.22)-.22),15.);
+    res=choose(res,ring(plant.xzy-vec3(0.,0.,.425),.292,.022),15.);
+    for(int i=0;i<6;i++) {
+      float f=float(i), a2=f*2.4;
+      float sway=.038*sin(clockTime*1.24+f);
+      vec3 q=plant-vec3(cos(a2)*(.13+.035*f),.67+.074*f,sin(a2)*(.14+.015*f));
+      q.xz=mat2(cos(a2),sin(a2),-sin(a2),cos(a2))*q.xz;
+      q=rotZ(q,-.54+sway);
+      res=choose(res,ell(q,vec3(.088,.265,.067)),16.);
+    }
+    res=choose(res,ycyl(plant-vec3(0.,.60,0.),.022,.25),16.);
+  } else res=choose(res,plantBounds,0.);
+  return res;
+}
+vec3 normalAt(vec3 p) {
+  vec2 e=vec2(.002,0.);
+  return normalize(vec3(geometry(p+e.xyy).x-geometry(p-e.xyy).x,geometry(p+e.yxy).x-geometry(p-e.yxy).x,geometry(p+e.yyx).x-geometry(p-e.yyx).x));
+}
+float shadow(vec3 p, vec3 l, float lim) {
+  float s=1., t=.045;
+  for(int j=0;j<19;j++){
+    float d=geometry(p+l*t).x;
+    s=min(s,10.*d/t);
+    t+=clamp(d,.027,.46);
+    if(s<.04||t>lim) break;
+  }
+  return clamp(s,0.,1.);
+}
+float hash(vec2 p) { return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
+
+float ridge(float x,float offset) {
+  float v=x+offset;
+  return .09+.150*pow(.5+.5*sin(v*7.4+1.8),1.8)
+    +.13*pow(.5+.5*sin(v*15.7-.36),4.8)
+    +.034*sin(36.*v)+.012*sin(78.*v)+.006*cos(170.*v);
+}
+vec3 alpineSky(vec3 r) {
+  float x=atan(r.x,-r.z), y=r.y;
+  vec3 skyC=mix(vec3(.78,.63,.46),vec3(.18,.44,.73),smoothstep(-.05,.46,y));
+  float cloud=sin(9.*x+2.*y)*sin(45.*y+10.*x)+.38*sin(81.*y-18.*x);
+  skyC=mix(skyC,vec3(.94,.77,.61),smoothstep(.53,.97,cloud)*smoothstep(.16,.33,y)*.42);
+  float farPeak=ridge(x*.84,.44)*.62+.032;
+  vec3 farColor=mix(vec3(.24,.39,.47),vec3(.56,.59,.57),smoothstep(.19,.30,y));
+  skyC=mix(skyC,farColor,1.-smoothstep(farPeak-.004,farPeak+.003,y));
+  float peak=ridge(x,-.08)*.70;
+  float texture=sin(76.*x+13.*y)*cos(58.*y-17.*x)+.38*sin(191.*x+142.*y);
+  float face=(ridge(x+.005,-.08)*.70-peak)*61.;
+  vec3 slate=mix(vec3(.095,.18,.22),vec3(.32,.36,.34),smoothstep(-.45,.4,face+texture*.12));
+  float snow=smoothstep(.009,.02,min(y-.119+.025*texture, y-peak+.058+.014*texture));
+  vec3 mountain=mix(slate,vec3(.84,.85,.80)*(.72+.27*smoothstep(-.36,.24,face)),snow);
+  mountain=mix(mountain,vec3(.31,.43,.44),.35*(1.-smoothstep(.02,.25,y)));
+  skyC=mix(skyC,mountain,1.-smoothstep(peak-.002,peak+.001,y));
+  if(y<.017){
+    float woods=.009+sin(x*140.)*.004+sin(x*322.)*.002;
+    skyC=mix(skyC,vec3(.035,.10,.095),1.-smoothstep(woods-.002,woods+.003,y));
+  }
+  return skyC;
+}
+vec3 alpineWater(vec3 p, vec3 ray, float t) {
+  float wave=sin(p.z*16.+p.x*5.6)+.28*sin(p.z*38.-p.x*7.8)+.11*sin(p.z*101.+p.x*21.);
+  float ripple=.0038*wave/(1.+.05*t);
+  vec3 reflected=vec3(ray.x,abs(ray.y)+ripple,ray.z);
+  vec3 reflectedColor=alpineSky(normalize(reflected));
+  float fresnel=.39+.52*pow(1.-abs(ray.y),5.);
+  vec3 water=vec3(.023,.26,.28)*(1.+wave*.035);
+  vec3 mixedColor=mix(water,reflectedColor,fresnel)*.79;
+  return mix(mixedColor,vec3(.16,.28,.29),smoothstep(14.,55.,t)*.42);
+}
+vec3 sky(vec3 r) {
+  if(scene>2.5&&hardware<.5) return alpineSky(r);
+  float glow=pow(max(dot(r,normalize(vec3(-.4,.13,-1.))),0.),2.);
+  if(hardware>.5) return mix(vec3(.024,.029,.036),vec3(.125,.145,.158),glow);
+  if(scene>.5&&scene<1.5) return mix(vec3(.018,.022,.072),vec3(.13,.041,.125),glow);
+  return mix(vec3(.115,.107,.080),vec3(.47,.389,.259),glow);
+}
+vec3 materialColor(float id,vec3 p) {
+  float noise=hash(floor(p.xz*177.+p.y*135.));
+  vec3 c=vec3(.11);
+  if(id>17.5&&id<18.5) {
+    float veins=.53+.35*sin(p.x*43.+p.y*48.+p.z*9.)+.12*sin(p.x*109.+p.z*37.);
+    vec3 stone=mix(vec3(.16,.21,.22),vec3(.44,.42,.35),veins);
+    return mix(stone,vec3(.18,.25,.11),smoothstep(.20,.35,p.y)*smoothstep(.43,.68,noise)*.65);
+  }
+  if(id>18.5&&id<19.5) return mix(vec3(.038,.105,.067),vec3(.14,.27,.13),.48*noise+.28*sin(p.y*51.)+.19);
+  if(id>19.5) return vec3(.26,.135,.059)*(noise*.5+.67);
+  if(id<1.5) {
+    vec3 floorColor=hardware>.5?vec3(.16,.18,.19):(scene>.5&&scene<1.5?vec3(.18,.19,.27):vec3(.41,.33,.231));
+    return floorColor*(.983+.036*noise);
+  }
+  if(id<2.5) c=vec3(.064,.073,.082)*(.985+.03*noise);
+  else if(id<3.5) c=vec3(.045,.052,.06)*(.94+.11*noise);
+  else if(id<4.5) c=vec3(.16,.184,.205);
+  else if(id<5.5) {
+    vec3 q=p-vec3(.08,hardware>.5?.605:.81,0.);
+    float ridges=.65+.35*smoothstep(-.3,.28,cos(100.*atan(q.y,q.x)));
+    c=vec3(.10,.103,.10)*(p.z>.23?ridges:(.81+.29*noise));
+  }
+  else if(id<6.5) c=vec3(.024,.027,.034);
+  else if(id<7.5) c=vec3(.034,.074,.089);
+  else if(id<8.5) c=(hardware>.5?vec3(.21,.251,.27):vec3(.52,.183,.049));
+  else if(id<9.5) c=vec3(.58,.51,.39)*(.88+.22*noise);
+  else if(id<10.5) {
+    vec3 q=p-ballCenter();
+    float seams=1.-smoothstep(.001,.017,abs(sin(6.*atan(q.z,q.x)+q.y*7.))*.17);
+    c=mix(vec3(.74,.221,.037),vec3(.33,.068,.01),seams*.55)*(.89+.22*noise);
+  }
+  else if(id<11.5) {
+    vec2 s=(p.xy-vec2(-.14,(hardware>.5?.66:.865)-.04))/vec2(.876,.556)+.5;
+    c=mix(vec3(.017,.032,.043),vec3(.037,.075,.092),s.y);
+    float frame=min(min(s.x,1.-s.x),min(s.y,1.-s.y));
+    if(frame>.19&&frame<.202) c+=vec3(.047,.102,.099);
+    if(s.y<.18&&s.y>.13&&s.x>.14&&s.x<.7) c+=vec3(.16,.11,.044)*step(.27,fract(s.x*21.));
+  }
+  else if(id<12.5) c=vec3(.57,.325,.095);
+  else if(id<13.5) c=vec3(.69,.44,.214)*(.91+.16*noise);
+  else if(id<14.5) c=vec3(1.7,1.08,.56);
+  else if(id<15.5) c=vec3(.44,.19,.104)*(.92+.14*noise);
+  else c=mix(vec3(.038,.11,.043),vec3(.136,.237,.076),.5+.5*sin(p.y*16.));
+  return c;
+}
+void main() {
+  vec3 forward=normalize(target-eye);
+  vec3 right=normalize(cross(forward,vec3(0.,1.,0.)));
+  vec3 up=cross(right,forward);
+  vec2 pos=(uv-.5)*vec2(resolution.x/resolution.y,1.);
+  vec3 ray=normalize(forward+(pos.x*right+pos.y*up)*field);
+  vec3 color=sky(ray);
+  if(scene>2.5&&hardware<.5&&ray.y<-.008){
+    float shoreDistance=min(180.,(-.035-eye.y)/ray.y);
+    color=alpineWater(eye+shoreDistance*ray,ray,shoreDistance);
+  }
+  float depth=15.8, moving=0., t=.09;
+  vec2 hit=vec2(1.);
+  for(int i=0;i<68;i++){
+    hit=geometry(eye+t*ray);
+    if(hit.x<.0025||t>15.8) break;
+    t+=max(hit.x*.94,.003);
+  }
+  if(t<15.8&&hit.x<.005&&hit.y>.5){
+    vec3 p=eye+t*ray;
+    if(hit.y>16.5&&hit.y<17.5) {
+      color=alpineWater(p,ray,t);
+      color=color/(1.+color);
+      gl_FragColor=vec4(color,floor(clamp(t/16.,0.,.995)*126.)/255.);
+      return;
+    }
+    vec3 n=normalAt(p);
+    vec3 key=hardware>.5?vec3(-3.7,5.,4.):vec3(-3.3,4.7,2.7);
+    vec3 l=normalize(key-p), fill=normalize(vec3(3.,2.0,-1.9)-p);
+    bool night=scene>.5&&scene<1.5&&hardware<.5;
+    float diff=max(dot(n,l),0.);
+    float soft=shadow(p+n*.009,l,length(key-p));
+    float amb=(.13+.09*n.y);
+    if(hit.y<1.5) {
+      float contact=exp(-2.1*length((p.xz-vec2(0.,-.08))*vec2(.80,1.28)));
+      if(hardware<.5) contact=max(contact,.90*exp(-6.2*length(p.xz-ballCenter().xz)));
+      amb*=1.-contact*.69;
+    }
+    vec3 base=materialColor(hit.y,p);
+    vec3 keyColor=night?vec3(.18,.35,.71):vec3(1.38,1.24,1.07);
+    vec3 fillColor=night?vec3(.44,.115,.52):vec3(.36,.435,.49);
+    if(scene>1.5&&hardware<.5) keyColor=vec3(1.36,1.22,1.18);
+    color=base*(amb*(night?.36:1.)+keyColor*diff*(.18+.82*soft)+fillColor*max(dot(n,fill),0.));
+    float sheen=pow(max(dot(n,normalize(l-ray)),0.),hit.y>3.5&&hit.y<5.5?38.:72.);
+    float shine=hit.y>3.5&&hit.y<8.5?.43:.13;
+    color+=keyColor*sheen*shine*soft;
+    if(hardware<.5){
+      vec3 lamp=vec3(-1.7,1.26,-.82)-p;
+      color+=base*vec3(1.,.51,.22)*max(dot(n,normalize(lamp)),0.)*(night?.8:.32)/(1.+dot(lamp,lamp));
+    }
+    if(hit.y>6.5&&hit.y<7.5){
+      vec3 refl=reflect(ray,n);
+      float rim=pow(1.-max(dot(n,-ray),0.),2.);
+      float strip=pow(max(dot(refl,normalize(vec3(-.47,.64,.47))),0.),24.);
+      float spot=pow(max(dot(refl,normalize(vec3(.65,.19,.68))),0.),84.);
+      color+=vec3(.16,.61,.54)*strip*.44+vec3(.50,.25,.64)*spot*.65+vec3(.041,.134,.16)*rim;
+      vec2 iris=p.xy-vec2(.08,hardware>.5?.605:.81);
+      float radius=length(iris);
+      float ringOffset=radius-.181;
+      float opticRing=exp(-3200.*ringOffset*ringOffset);
+      float camber=exp(-12.*length(iris-vec2(.031,-.052)));
+      float softbox=(1.-smoothstep(.016,.054,abs(iris.x+.055+.36*(iris.y-.11))))*(1.-smoothstep(.025,.072,abs(iris.y-.116)));
+      color=color*(.63+.37*smoothstep(-.2,.2,n.y))+
+        vec3(.021,.066,.083)*opticRing*.48+vec3(.024,.053,.035)*camber+
+        vec3(.15,.23,.27)*softbox*.46;
+    }
+    if(hit.y>13.5&&hit.y<14.5) color+=base*(night?.56:.48);
+    if(hit.y>10.5&&hit.y<11.5) color+=base*1.18;
+    if(hit.y<1.5){
+      float atmosphere=smoothstep(5.5,15.0,t)*.92;
+      color=mix(color,sky(ray),atmosphere);
+    }
+    depth=t;
+    moving=hit.y>9.5&&hit.y<10.5&&scene>1.5?.5:0.;
+  }
+  color=color/(1.+color);
+  gl_FragColor=vec4(color,moving+floor(clamp(depth/16.,0.,.995)*126.)/255.);
+}`;
+
+const lensShader = `
+precision highp float;
+varying vec2 uv;
+uniform sampler2D source;
+uniform vec2 resolution, balance, motion;
+uniform float exposure, focus, aperture, iso, clockTime, hardware, pictureStyle;
+float depth(vec4 samplePixel) { return mod(floor(samplePixel.a*255.+.5),128.)*(16./126.); }
+bool moving(vec4 samplePixel){ return samplePixel.a>.498; }
+vec3 decode(vec3 c) { return c/max(vec3(.025),1.-c); }
+float hash(vec2 p) {
+  vec3 p3=fract(vec3(p.xyx)*.1031);
+  p3+=dot(p3,p3.yzx+33.33);
+  return fract((p3.x+p3.y)*p3.z);
+}
+void main() {
+  vec4 center=texture2D(source,uv);
+  float d=depth(center);
+  float blur=min(15.,abs(focus-d)/max(d,.7)*57./aperture);
+  vec2 px=1./resolution;
+  vec3 sum=decode(center.rgb);
+  float weights=1.;
+  if(hardware<.5){
+    for(int i=0;i<16;i++){
+      float f=float(i);
+      float ang=f*2.399963;
+      vec2 off=vec2(cos(ang),sin(ang))*sqrt((f+.5)/16.);
+      vec4 tap=texture2D(source,uv+off*px*blur);
+      float other=depth(tap);
+      float w=step(d-max(.31,blur*.12),other);
+      sum+=w*decode(tap.rgb);
+      weights+=w;
+    }
+  }
+  vec3 c=sum/weights;
+  if(hardware<.5&&length(motion)>.002){
+    vec3 trail=vec3(0.);
+    float hits=0.;
+    for(int k=1;k<=14;k++){
+      vec4 m=texture2D(source,uv+motion*(float(k)-7.)/7.);
+      if(moving(m)){
+        trail+=decode(m.rgb);
+        hits+=1.;
+      }
+    }
+    if(moving(center)||hits>0.){
+      vec4 bg=texture2D(source,uv+motion*1.15);
+      if(moving(bg)) bg=texture2D(source,uv-motion*1.15);
+      if(moving(bg)) bg=texture2D(source,uv+vec2(0.,.082));
+      c=mix(moving(center)?decode(bg.rgb):c,trail/max(hits,1.),hits/14.);
+    }
+  }
+  vec2 off=uv-.5;
+  vec3 tint=vec3(balance.x,1.,balance.y);
+  c*=tint*exposure*(1.-.25*dot(off,off));
+  float lum=dot(c,vec3(.213,.715,.072));
+  float sat=pictureStyle>2.5?0.:pictureStyle>1.5?1.29:pictureStyle>.5?.84:1.;
+  c=mix(vec3(lum),c,sat);
+  c=pow(max(c/(.85+c),vec3(0.)),vec3(.455));
+  if(hardware<.5) {
+    float grain=(hash(gl_FragCoord.xy+floor(clockTime*18.)*vec2(11.1,7.6))-.5)*iso;
+    c+=grain*(1.02-.55*clamp(lum,0.,1.));
+  }
+  gl_FragColor=vec4(c,1.);
+}`;
+
+function createRenderer(canvas) {
+  const gl = canvas.getContext("webgl", {alpha: false, antialias: false, preserveDrawingBuffer: true});
+  if (!gl) throw new Error("WebGL is unavailable. Open this simulator in a browser with WebGL and hardware acceleration enabled.");
+  function compile(type, source) {
+    const shader = gl.createShader(type);
+    gl.shaderSource(shader, source);
+    gl.compileShader(shader);
+    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(shader));
+    return shader;
+  }
+  const vertex = compile(gl.VERTEX_SHADER, vertexShader);
+  function program(source, uniformNames) {
+    const handle = gl.createProgram();
+    gl.attachShader(handle, vertex);
+    gl.attachShader(handle, compile(gl.FRAGMENT_SHADER, source));
+    gl.bindAttribLocation(handle, 0, "position");
+    gl.linkProgram(handle);
+    if (!gl.getProgramParameter(handle, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(handle));
+    return {handle, uniforms: Object.fromEntries(uniformNames.map(name => [name, gl.getUniformLocation(handle, name)]))};
+  }
+  const world = program(worldShader, ["resolution", "eye", "target", "clockTime", "scene", "hardware", "field"]);
+  const lens = program(lensShader, ["resolution", "source", "balance", "motion", "exposure", "focus", "aperture", "iso", "clockTime", "hardware", "pictureStyle"]);
+  const vertices = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, vertices);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  const texture = gl.createTexture();
+  const framebuffer = gl.createFramebuffer();
+  gl.activeTexture(gl.TEXTURE0);
+  gl.bindTexture(gl.TEXTURE_2D, texture);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texture, 0);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  let width = 0, height = 0;
+  let sceneKey = "";
+  let pixels;
+  function resize(w, h) {
+    if (w === width && h === height) return;
+    width = canvas.width = w;
+    height = canvas.height = h;
+    gl.bindTexture(gl.TEXTURE_2D, texture);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    gl.viewport(0, 0, w, h);
+    pixels = null;
+    sceneKey = "";
+  }
+  function render(s) {
+    const key = [s.eye,s.target,s.scene,s.hardware,s.worldTime,s.field].join("/");
+    if (key !== sceneKey) {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer);
+      gl.useProgram(world.handle);
+      const u = world.uniforms;
+      gl.uniform2f(u.resolution, width, height);
+      gl.uniform3fv(u.eye, s.eye);
+      gl.uniform3fv(u.target, s.target);
+      gl.uniform1f(u.scene, s.scene);
+      gl.uniform1f(u.clockTime, s.worldTime);
+      gl.uniform1f(u.hardware, s.hardware);
+      gl.uniform1f(u.field, s.field??.627);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      sceneKey = key;
+    }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.useProgram(lens.handle);
+    const u = lens.uniforms;
+    gl.uniform2f(u.resolution, width, height);
+    gl.uniform2fv(u.balance, s.balance);
+    gl.uniform2fv(u.motion, s.motion);
+    gl.uniform1i(u.source, 0);
+    for (const name of ["exposure","focus","aperture","iso","clockTime","hardware","pictureStyle"]) gl.uniform1f(u[name],s[name]);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  }
+  function distanceAt(x,y) {
+    const sample = new Uint8Array(4);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer);
+    gl.readPixels(Math.min(width-1,Math.max(0,Math.floor(x*width))),Math.min(height-1,Math.max(0,Math.floor((1-y)*height))),1,1,gl.RGBA,gl.UNSIGNED_BYTE,sample);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    const linear = n => n / Math.max(1,255-n);
+    const luminance=.213*linear(sample[0])+.715*linear(sample[1])+.072*linear(sample[2]);
+    return {distance:(sample[3]%128)*16/126,moving:sample[3]>=128,luminance};
+  }
+  function histogram() {
+    if (!pixels) pixels = new Uint8Array(width*height*4);
+    gl.readPixels(0,0,width,height,gl.RGBA,gl.UNSIGNED_BYTE,pixels);
+    const bins = new Uint32Array(40);
+    for (let y=2; y<height; y+=6) {
+      for (let x=2; x<width; x+=6) {
+        const i=(y*width+x)*4;
+        const brightness=(.213*pixels[i]+.715*pixels[i+1]+.072*pixels[i+2])/256;
+        bins[Math.floor(brightness*bins.length)]++;
+      }
+    }
+    return bins;
+  }
+  return {resize, render, distanceAt, histogram};
+}
+
+
+
+
+</script><script>
+const byId = id => document.getElementById(id);
+const elements = Object.fromEntries([...document.querySelectorAll("[id]")].map(node => [node.id,node]));
+const canvas = elements.view;
+const sensor = elements.sensor;
+let sensorRenderer, bodyClose = true;
+const buttons = (selector, callback) => document.querySelectorAll(selector).forEach(callback);
+const clamp = (x,min,max) => Math.min(max,Math.max(min,x));
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+const scenes = [
+  {name:"Studio", light:0, status:"Click the lens, foreground ball, or lamp to compare focus."},
+  {name:"Low light", light:-2.2, status:"Raise ISO or slow the shutter to brighten the scene."},
+  {name:"Motion", light:-.15, status:"Compare a slow shutter with 1/1000 on the moving ball."},
+  {name:"Alpine lake", light:0, status:"Aim across the lake and zoom in on the mountains."}
+];
+const specs = {
+  shutter:{label:"Shutter speed",values:[8,15,30,60,125,250,500,1000,2000,4000],ends:["Slower","Faster"],format:x=>"1/"+x+" s"},
+  aperture:{label:"Aperture",values:[2.8,4,5.6,8,11,16],ends:["Wider","Narrower"],format:x=>"f/"+x},
+  iso:{label:"ISO",values:[100,200,400,800,1600,3200,6400,12800],ends:["Less sensitive","More sensitive"],format:x=>String(x)},
+  zoom:{label:"Zoom",values:[24,28,35,45,55,70,85,100,120],ends:["Wider view","Closer view"],format:x=>x+" mm"},
+  bias:{label:"Brightness",values:[-3,-2.5,-2,-1.5,-1,-.5,0,.5,1,1.5,2,2.5,3],ends:["Darker","Brighter"],format:x=>signed(x)+" EV"}
+};
+const modes = {
+  Auto:{locks:["shutter","aperture","iso"],note:"Camera sets shutter speed, aperture, and ISO."},
+  P:{locks:["shutter","aperture"],note:"Camera sets shutter and aperture."},
+  Tv:{locks:["aperture"],note:"Set shutter speed and ISO."},
+  Av:{locks:["shutter"],note:"Set aperture and ISO."},
+  M:{locks:["bias"],note:"Direct control of shutter, aperture, and ISO."}
+};
+const balances = {Daylight:[1,1],Auto:[1,1],Cloudy:[1.16,.83],Tungsten:[.78,1.28],Fluorescent:[1.13,1.06]};
+const styles = ["Standard","Portrait","Landscape","Monochrome"];
+const defaults = {mode:"M",zoom:35,shutter:250,aperture:5.6,iso:400,bias:0,af:"single",drive:"single",wb:"Daylight",style:"Standard",metering:"Evaluative",format:"JPEG",videoRate:"30",focus:5.8};
+const initialEasySettings={mode:"Auto",af:"single",drive:"single",bias:0};
+const controlProfiles={easy:{...initialEasySettings},advanced:{mode:defaults.mode,af:defaults.af,drive:defaults.drive,bias:defaults.bias}};
+const state={...defaults,...initialEasySettings};
+let easyMode=true;
+const sliders = {};
+let scene = 3, hardware = false, kind = "photo", orbitBody = false, grid = false, hist = false;
+let yaw = 0, pitch = 0, orbitYaw = Math.PI, orbitPitch = .25;
+let viewYaw = yaw, viewPitch = pitch, bodyYaw = orbitYaw, bodyPitch = orbitPitch;
+let shownZoom=state.zoom, bodyDistance=2.46;
+let focus = 15.8, focusTarget = focus, focusPoint = null, subjectTracking = false, focusTimer;
+let focusPending = false, lastHist = -Infinity, lastFrame = -Infinity, lastUpdate = 0, time = 0;
+let dirty = true, raf, rendered = false, visualExposure, visualAperture, visualIso;
+const maximumPreviewWidth=1280, photoWidth=1920;
+let resolutionCap=maximumPreviewWidth, frameCount=0, frameWindow=0;
+let recorder, recordStream, recordStart, recordSettings, recordSignal, photoJob, countdownJob, serial = 0;
+let operational = false, renderer;
+let media = [], deletedMedia=null, cameraStorage="ready";
+
+function signed(x) { return (x > 0 ? "+" : x < 0 ? "−" : "") + Math.abs(x).toFixed(1); }
+function closest(values, target) {
+  return values.reduce((best, value) => Math.abs(Math.log2(value/target)) < Math.abs(Math.log2(best/target)) ? value : best);
+}
+function effectiveSettings() {
+  const light=sceneMeter();
+  const {mode, bias} = state;
+  let {shutter, aperture, iso} = state;
+  if (mode === "Auto" || mode === "P") {
+    aperture = scene === 1 ? 2.8 : 5.6;
+    if (mode === "Auto") iso = scene === 1 ? 800 : 400;
+  }
+  const target = 2**(bias-light);
+  if (["Auto","P","Av"].includes(mode)) shutter = closest(specs.shutter.values,250*(5.6/aperture)**2*(iso/400)/target);
+  if (mode === "Tv") aperture = closest(specs.aperture.values,5.6*Math.sqrt((250/shutter)*(iso/400)/target));
+  return {shutter,aperture,iso};
+}
+function sceneMeter() {
+  const compensation = {"Evaluative":0,"Center-weighted":-.23,"Spot":focusPoint?.light ?? -.38};
+  return scenes[scene].light+compensation[state.metering];
+}
+function exposureOf(config) {
+  return Math.log2((250/config.shutter)*(5.6/config.aperture)**2*(config.iso/400));
+}
+function rangeFill(input) {
+  input.style.setProperty("--fill", (100*(Number(input.value)-Number(input.min))/(Number(input.max)-Number(input.min)))+"%");
+}
+for (const [key,spec] of Object.entries(specs)) {
+  const group = document.createElement("div");
+  group.className = "slider";
+  group.innerHTML = `<label for="slider-${key}">${spec.label}<output for="slider-${key}"></output></label><input type="range" id="slider-${key}" min="0" max="${spec.values.length-1}" step="1"><div class="ends"><span>${spec.ends[0]}</span><span>${spec.ends[1]}</span></div>`;
+  (key==="zoom"||key==="bias"?elements.quickSliders:elements.sliders).append(group);
+  group.dataset.setting=key;
+  const input = group.querySelector("input");
+  const output = group.querySelector("output");
+  sliders[key] = {input,output};
+  input.addEventListener("input", () => {
+    state[key] = spec.values[Number(input.value)];
+    sync();
+  });
+}
+function pressed(button,yes) { button.setAttribute("aria-pressed",String(yes)); }
+function announce(message) { elements.status.textContent = message; if(hardware)notifyTouch(message); }
+function invalidate() {
+  dirty = true;
+  if (operational && raf === undefined) raf = requestAnimationFrame(frame);
+}
+function syncFocus() {
+  const auto = state.af !== "manual";
+  elements.focusDistance.disabled = auto;
+  elements.focusDistance.value = clamp(auto ? focusTarget : state.focus,2,16);
+  elements.focusValue.value = focusLabel(auto ? focusTarget : state.focus);
+  rangeFill(elements.focusDistance);
+  elements.focusBox.hidden = hardware || !auto || !focusPoint;
+  elements.touchFocus.hidden = !auto || !focusPoint;
+  elements.touchFocus.classList.toggle("pending",focusPending);
+  elements.touchFocus.classList.toggle("failed",elements.focusBox.classList.contains("failed"));
+}
+function sync() {
+  const settings = effectiveSettings();
+  const locks = modes[state.mode].locks;
+  const ev = exposureOf(settings)+sceneMeter();
+  for (const [name,spec] of Object.entries(specs)) {
+    const {input,output} = sliders[name];
+    const value = name==="bias"&&locks.includes(name)?0:settings[name]??state[name];
+    input.value = spec.values.indexOf(value);
+    input.disabled = locks.includes(name);
+    const label=name==="bias"?brightnessLabel(value):spec.format(value);
+    input.setAttribute("aria-valuetext",label);
+    output.value=label;
+    rangeFill(input);
+  }
+  elements.modeNote.textContent = modes[state.mode].note;
+  elements.evMeter.value = signed(ev)+" EV";
+  elements.meter.style.setProperty("--needle", (50+clamp(ev,-4,4)*12)+"%");
+  elements.stageValues.innerHTML = hardware||easyMode ? "" : `<strong>${state.mode}</strong><span>1/${settings.shutter}</span><span>f/${settings.aperture}</span><span>ISO ${settings.iso}</span>`;
+  buttons("[data-mode]",button=>pressed(button,button.dataset.mode === state.mode));
+  elements.scenePicker.value=String(scene);
+  for (const key of ["af","drive","wb","style","metering"]) elements[key].value = state[key];
+  pressed(elements.liveView,!hardware);
+  pressed(elements.bodyView,hardware);
+  const busy = !!recorder || !!countdownJob || !!photoJob;
+  elements.bodyView.disabled = busy && !hardware;
+  elements.liveView.disabled = busy && hardware;
+  elements.scenePicker.disabled=busy;
+  pressed(elements.photo,kind === "photo");
+  pressed(elements.video,kind === "video");
+  elements.photo.disabled = elements.video.disabled = busy;
+  pressed(elements.easyMode,easyMode);
+  pressed(elements.advancedMode,!easyMode);
+  elements.easyMode.disabled=elements.advancedMode.disabled=busy;
+  elements.advancedControls.hidden=easyMode;
+  elements.quickNote.hidden=!easyMode;
+  elements.quickFocus.disabled=!operational||state.af==="manual";
+  const brightnessLocked=locks.includes("bias");
+  sliders.bias.input.closest(".slider").hidden=brightnessLocked;
+  elements.manualBrightnessNote.hidden=!brightnessLocked;
+  elements.quickTimer.hidden=kind!=="photo";
+  elements.quickTimer.disabled=busy;
+  pressed(elements.quickTimer,Number(state.drive)>0);
+  elements.quickTimer.textContent=Number(state.drive)>0?state.drive+"-sec timer":"Timer";
+  pressed(elements.gridButton,grid);
+  pressed(elements.histButton,hist);
+  pressed(elements.orbitButton,orbitBody);
+  elements.orbitButton.hidden=!hardware;
+  pressed(elements.closeButton,bodyClose);
+  elements.closeButton.textContent=bodyClose?"Full body":"LCD close-up";
+  elements.closeButton.title=bodyClose?"Zoom out to inspect the camera body":"Enlarge the camera touchscreen";
+  elements.closeButton.hidden=!hardware;
+  if(!hardware)elements.rearButton.hidden=true;
+  elements.centerButton.hidden=yaw===0&&pitch===0;
+  elements.bodyControls.hidden = !hardware;
+  if(!hardware) elements.cameraTouch.hidden=true;
+  elements.grid.hidden = !grid || hardware;
+  elements.hist.hidden = !hist || hardware;
+  elements.stage.classList.toggle("orbit",hardware);
+  canvas.setAttribute("aria-label",hardware
+    ? orbitBody?"3D camera body. Drag or use arrow keys to orbit.":"3D camera. Drag or use arrow keys to aim."
+    : "Live view. Drag or use arrow keys to aim. Tap to focus.");
+  elements.stageHint.textContent=hardware
+    ? orbitBody?"Drag to orbit":"Drag camera to aim"
+    : state.af==="manual"?"Drag to aim":"Drag to aim · Tap to focus";
+  elements.captureLabel.textContent = countdownJob ? "Cancel timer" : recorder ? "Stop recording" : kind === "video" ? "Record video" : Number(state.drive)>0?"Start timer":"Take photo";
+  elements.capture.disabled = !operational || !!photoJob;
+  elements.capture.classList.toggle("is-recording",!!recorder);
+  elements.recordLabel.hidden = !recorder;
+  syncFocus();
+  syncCameraUI();
+  invalidate();
+}
+function positionFor(yaw,pitch,radius,target) {
+  return [target[0]+radius*Math.cos(pitch)*Math.sin(yaw),target[1]+radius*Math.sin(pitch),target[2]+radius*Math.cos(pitch)*Math.cos(yaw)];
+}
+function renderState(settings, body=false, output=canvas) {
+  const center = scene===3 ? [0,1.42,-.8] : [0,.76,0];
+  const direction = scene===3 ? [0,.025,6.6] : [.35,.201,5.84];
+  const [baseYaw,basePitch,radius] = direction;
+  const eye = body ? positionFor(bodyYaw-viewYaw*.60,clamp(bodyPitch-viewPitch*.45,.10,1.27),bodyDistance,[0,.70,.08]) : positionFor(baseYaw,basePitch,radius,center);
+  const target = body ? [0,.70,.08] : positionFor(baseYaw+viewYaw,basePitch+viewPitch,-radius,eye);
+  const worldTime = body ? 0 : scene === 2 ? time : 1.35+scene;
+  const velocity = Math.cos(worldTime*2.8);
+  const smear = body || scene !== 2 ? 0 : clamp(.102*(30/settings.shutter)**.88,.0003,.30)*velocity;
+  const aspect = output.width / output.height;
+  const balance = state.wb === "Auto" && scene === 1 ? [1.16,.75] : balances[state.wb];
+  return {
+    target,eye,worldTime,hardware:Number(body),scene,clockTime:time,field:body?.58*Math.max(1,1.64/aspect):.627*35/shownZoom,
+    balance:body?[1,1]:balance,motion:[smear/aspect,smear*.07],
+    exposure:body?1.35:2**(visualExposure + scenes[scene].light*.42)*1.28,
+    focus,aperture:visualAperture,iso:clamp(Math.max(0,Math.log2(visualIso/400))*.012,0,.080),
+    pictureStyle:body?0:styles.indexOf(state.style)
+  };
+}
+function updateHistogram() {
+  const bins = (hardware?sensorRenderer:renderer).histogram();
+  const output=hardware?elements.touchHistogram:elements.hist;
+  const ctx = output.getContext("2d");
+  const {width,height} = output;
+  ctx.clearRect(0,0,width,height);
+  ctx.strokeStyle = "#ffffff2b";
+  for (let i=1;i<4;i++) {
+    ctx.beginPath(); ctx.moveTo(i*width/4,0); ctx.lineTo(i*width/4,height); ctx.stroke();
+  }
+  const peak = Math.max(1,...bins);
+  ctx.fillStyle="#ffbf73";
+  const w = width/bins.length;
+  bins.forEach((bin,i)=>ctx.fillRect(i*w,height-(height-4)*bin/peak,Math.max(1,w-1),(height-4)*bin/peak));
+}
+function draw(now, force=false) {
+  if (!operational || (!force && now-lastFrame<1000/58)) return false;
+  const rect=canvas.getBoundingClientRect();
+  if(rect.width<2||rect.height<2)return false;
+  const width=Math.max(1,Math.round(Math.min(resolutionCap,rect.width*Math.min(2,Math.max(1.38,devicePixelRatio)))));
+  const height=Math.max(1,Math.round(width*rect.height/Math.max(1,rect.width)));
+  renderer.resize(width,height);
+  const settings = effectiveSettings();
+  const targetExposure = exposureOf(settings);
+  const amount = reducedMotion.matches ? 1 : clamp((now-lastUpdate)/90,.13,.8);
+  const smooth = (old,target) => old === undefined || Math.abs(old-target)<.002 ? target : old+(target-old)*amount;
+  visualExposure = smooth(visualExposure,targetExposure);
+  visualAperture = smooth(visualAperture,settings.aperture);
+  visualIso = smooth(Math.log2(visualIso??settings.iso),Math.log2(settings.iso));
+  const isoLog = visualIso;
+  visualIso = 2**visualIso;
+  viewYaw=smooth(viewYaw,yaw); viewPitch=smooth(viewPitch,pitch);
+  bodyYaw=smooth(bodyYaw,orbitYaw); bodyPitch=smooth(bodyPitch,orbitPitch);
+  focus=smooth(focus,focusTarget);
+  shownZoom=smooth(shownZoom,state.zoom);
+  bodyDistance=smooth(bodyDistance,bodyClose?2.46:3.2);
+  const active = Math.abs(visualExposure-targetExposure)>.002 || visualAperture!==settings.aperture || Math.abs(isoLog-Math.log2(settings.iso))>.002 || focus!==focusTarget || viewYaw!==yaw || viewPitch!==pitch || bodyYaw!==orbitYaw || bodyPitch!==orbitPitch || shownZoom!==state.zoom || bodyDistance!==(bodyClose?2.46:3.2);
+  if (scene===2 && (!reducedMotion.matches || recorder)) time+=Math.min((now-lastFrame)/1000 || 0,.065);
+  else if(scene!==2) time=1.35+scene;
+  if(hardware){
+    sensorRenderer??=createRenderer(sensor);
+    const sensorWidth=recorder?sensor.width:Math.min(resolutionCap,1060);
+    sensorRenderer.resize(sensorWidth,Math.round(sensorWidth*330/520));
+    sensorRenderer.render(renderState(settings,false,sensor));
+    const view=renderState(settings,true);
+    renderer.render(view);
+    placeBodyUI(view);
+  } else renderer.render(renderState(settings));
+  rendered=true;
+  elements.previewLoading.hidden=true;
+  if (state.af === "servo" && subjectTracking && scene === 2) trackBall();
+  if (hist && now-lastHist> (scene === 2 ? 225:80)) {
+    updateHistogram();
+    lastHist=now;
+  }
+  dirty = active;
+  lastFrame=lastUpdate=now;
+  return true;
+}
+function frame(now) {
+  raf=undefined;
+  const animate = scene === 2 && (!reducedMotion.matches || !!recorder);
+  if (dirty || animate || recorder || !rendered) {
+    if (draw(now) && animate) {
+      frameCount++;
+      if (!frameWindow) frameWindow=now;
+      if (now-frameWindow>=1600) {
+        if (frameCount/(now-frameWindow)*1000<25 && resolutionCap>515 && !recorder && !photoJob) resolutionCap=Math.max(515,Math.round(resolutionCap*.82));
+        frameWindow=now;
+        frameCount=0;
+      }
+    }
+    if (recorder) {
+      const elapsed = (now-recordStart)/1000;
+      const seconds=Math.floor(elapsed);
+      elements.recordLabel.textContent="● REC "+String(Math.floor(seconds/60)).padStart(2,"0")+":"+String(seconds%60).padStart(2,"0");
+      if (elapsed>=30 && recorder.state==="recording") stopRecording();
+    }
+  }
+  if ((dirty || animate || recorder) && raf === undefined) raf=requestAnimationFrame(frame);
+}
+
+function project(point, eye, target, field=.627, aspect=canvas.width/canvas.height) {
+  const subtract=(a,b)=>a.map((v,i)=>v-b[i]);
+  const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+  const dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0);
+  const normalize=a=>{const length=Math.hypot(...a); return a.map(v=>v/length);};
+  const direction=normalize(subtract(target,eye)), right=normalize(cross(direction,[0,1,0])), up=cross(right,direction);
+  const delta=subtract(point,eye);
+  const z=dot(delta,direction);
+  return [.5+dot(delta,right)/(z*field*aspect),.5-dot(delta,up)/(z*field),Math.hypot(...delta)];
+}
+function placeFocus(x,y) {
+  for (const box of [elements.focusBox,elements.touchFocus]) {
+    box.style.left=(x*100)+"%";
+    box.style.top=(y*100)+"%";
+  }
+}
+function trackBall() {
+  const output=hardware?sensor:canvas;
+  const {eye,target,worldTime,field}=renderState(effectiveSettings(),false,output);
+  const [x,y,distance]=project([.945+Math.sin(worldTime*2.8)*1.15,.244,1.22],eye,target,field,output.width/output.height);
+  placeFocus(clamp(x,.04,.96),clamp(y,.05,.95));
+  focusTarget = clamp(distance-.20,2,12);
+  syncFocus();
+}
+function clearFocusPoint() {
+  clearTimeout(focusTimer);
+  focusPending=false;
+  focusPoint=null;
+  subjectTracking=false;
+  elements.focusBox.classList.remove("pending","failed");
+}
+function focusAt(x,y) {
+  if (!operational) return;
+  if(state.af==="manual"){announce("Manual focus is selected. Use the Focus distance slider.");return;}
+  if (!rendered || dirty) draw(performance.now(),true);
+  clearFocusPoint();
+  const sample=(hardware?sensorRenderer:renderer).distanceAt(x,y);
+  focusPending=true;
+  focusPoint={x,y,light:clamp(Math.log2(Math.max(.001,sample.luminance)/(.18*2**(scenes[scene].light*.58))),-2.5,2)};
+  placeFocus(x,y);
+  elements.focusBox.classList.add("pending");
+  syncFocus();
+  announce("Focusing…");
+  focusTimer=setTimeout(()=>{
+    focusPending=false;
+    elements.focusBox.classList.remove("pending");
+    if ((sample.distance > 12 && scene!==3) || sample.distance < 1) {
+      elements.focusBox.classList.add("failed");
+      announce("No subject in range. Try the camera, lamp, or ball.");
+    } else {
+      focusTarget=clamp(sample.distance,2,scene===3?15.8:12);
+      subjectTracking=state.af==="servo" && sample.moving;
+      announce(subjectTracking?"Servo AF tracking the moving subject.":"Focus locked at "+focusTarget.toFixed(1)+" m.");
+    }
+    sync();
+  },reducedMotion.matches ? 0 : 155);
+}
+function switchView(toHardware) {
+  if (hardware!==toHardware && (recorder || countdownJob || photoJob)) return;
+  elements.shootingAdjust.open=false;
+  elements.lcdAdjust.open=false;
+  hardware=toHardware;
+  announce(hardware?"Tap the LCD to focus or use the shutter on the camera.":scenes[scene].status);
+  sync();
+}
+function switchScene(next) {
+  if (recorder || countdownJob || photoJob) return;
+  scene=next;
+  frameWindow=frameCount=0;
+  if (scene!==2) resolutionCap=maximumPreviewWidth;
+  yaw=pitch=viewYaw=viewPitch=0;
+  time=0;
+  focusTarget=state.af==="manual"?state.focus:scene===3?15.8:defaults.focus;
+  clearFocusPoint();
+  announce(scenes[scene].status);
+  sync();
+}
+function resetSettings() {
+  Object.assign(state,defaults,easyMode?initialEasySettings:{});
+  yaw=pitch=0;
+  orbitYaw=bodyClose?Math.PI:2.75; orbitPitch=.25;
+  focusTarget=scene===3?15.8:state.focus;
+  clearFocusPoint();
+  announce("Shooting settings reset.");
+  sync();
+}
+
+function settingsLabel() {
+  const s=effectiveSettings();
+  return [scenes[scene].name,state.mode,"1/"+s.shutter+" s","f/"+s.aperture,"ISO "+s.iso,state.zoom+" mm",focusLabel(focusTarget)].join(" · ");
+}
+function triggerFlash() {
+  if (reducedMotion.matches) return;
+  const flash=hardware?elements.touchFlash:elements.flash;
+  flash.classList.remove("fire");
+  void flash.offsetWidth;
+  flash.classList.add("fire");
+}
+function makeMedia(blob,type,settings,details="") {
+  const ext=type==="photo"?(blob.type==="image/jpeg"?"jpg":"png"):(blob.type.includes("mp4")?"mp4":"webm");
+  const filename=(type==="photo"?"IMG_":"MOV_")+String(++serial).padStart(4,"0")+"."+ext;
+  media.push({serial,settings,type,filename,details,protected:false,url:URL.createObjectURL(blob)});
+  elements.galleryCount.textContent=media.length;
+  syncCameraUI();
+}
+function newFrame() { return new Promise(resolve=>requestAnimationFrame(resolve)); }
+async function savePhotos() {
+  if (photoJob) return;
+  const count=state.drive==="burst"?3:1;
+  const format=state.format==="JPEG"?"image/jpeg":"image/png";
+  photoJob=true;
+  sync();
+  let saved=0;
+  try {
+    if (focusPending) await new Promise(resolve=>setTimeout(resolve,170));
+    if (state.af==="servo" && subjectTracking) trackBall();
+    for (let i=0;i<count;i++) {
+      if(i) await new Promise(resolve=>setTimeout(resolve,115));
+      await newFrame();
+      focus=focusTarget;
+      visualExposure=visualAperture=visualIso=undefined;
+      draw(performance.now(),true);
+      const height=Math.round(photoWidth*330/520);
+      sensorRenderer??=createRenderer(sensor);
+      sensorRenderer.resize(photoWidth,height);
+      sensorRenderer.render(renderState(effectiveSettings(),false,sensor));
+      const metadata=settingsLabel();
+      if(!i) triggerFlash();
+      const blob=await new Promise(resolve=>sensor.toBlob(resolve,format,.96));
+      if(!blob) break;
+      makeMedia(blob,"photo",metadata,photoWidth+" × "+height);
+      saved++;
+    }
+    announce(saved? (saved===1?"Photo saved to Playback.":saved+" photos saved to Playback."):"The photo could not be saved.");
+  } catch {
+    announce("The browser could not save the photo.");
+  } finally {
+    photoJob=false;
+    sync();
+  }
+}
+function cancelCountdown() {
+  clearInterval(countdownJob);
+  countdownJob=null;
+  elements.countdown.hidden=true;
+  announce("Self-timer cancelled.");
+  sync();
+}
+function takePhoto() {
+  const seconds=Number(state.drive);
+  if (!seconds) { void savePhotos(); return; }
+  const ends=performance.now()+seconds*1000;
+  elements.countdown.textContent=elements.touchCountdown.textContent=seconds;
+  elements.countdown.hidden=false;
+  countdownJob=setInterval(()=>{
+    const left=Math.ceil((ends-performance.now())/1000);
+    if(left>0) { elements.countdown.textContent=elements.touchCountdown.textContent=left; return; }
+    clearInterval(countdownJob);
+    countdownJob=null;
+    elements.countdown.hidden=true;
+    void savePhotos();
+  },80);
+  announce("Self-timer running. Press the shutter again to cancel.");
+  sync();
+}
+function startRecording() {
+  const output=hardware?sensor:canvas;
+  if (typeof MediaRecorder!=="function" || !output.captureStream) {
+    announce("Video recording is unavailable in this browser. Photo capture is available.");
+    return;
+  }
+  try {
+    draw(performance.now(),true);
+    recordStream=output.captureStream(Number(state.videoRate));
+    const type=["video/webm;codecs=vp8","video/webm","video/mp4"].find(value=>MediaRecorder.isTypeSupported(value));
+    const captureRecorder=new MediaRecorder(recordStream,type?{mimeType:type}:undefined);
+    const chunks=[];
+    captureRecorder.ondataavailable=event=>{if(event.data.size)chunks.push(event.data);};
+    captureRecorder.onstop=()=>{
+      const duration=Math.max(.1,(recordSignal-recordStart)/1000);
+      const blob=new Blob(chunks,{type:captureRecorder.mimeType || type || "video/webm"});
+      if(blob.size) makeMedia(blob,"video",recordSettings,duration.toFixed(1)+" s");
+      finishRecording(blob.size?"Video saved to Playback.":"The browser did not produce a video.");
+    };
+    captureRecorder.onerror=()=>finishRecording("The browser could not record the video.");
+    recordStart=performance.now();
+    recordSettings=settingsLabel();
+    recorder=captureRecorder;
+    recorder.start(200);
+    announce("Recording a silent clip. Maximum length is 30 seconds.");
+    sync();
+  } catch {
+    finishRecording("The browser could not start recording.");
+  }
+}
+function finishRecording(message) {
+  recordStream?.getTracks().forEach(track=>track.stop());
+  recordStream=null;
+  recorder=null;
+  announce(message);
+  sync();
+}
+function stopRecording() {
+  if (recorder?.state!=="recording") return;
+  recordSignal=performance.now();
+  recorder.stop();
+  announce("Saving video…");
+}
+function shutter() {
+  if (!operational || photoJob) return;
+  elements.shootingAdjust.open=false;
+  elements.lcdAdjust.open=false;
+  if (recorder) { stopRecording(); return; }
+  if (countdownJob) { cancelCountdown(); return; }
+  if(!easyMode&&cameraStorage!=="ready"){
+    announce({missing:"No memory card.",full:"Memory card is full.",battery:"Battery depleted."}[cameraStorage]);
+    if(hardware){showRear();openTouch("storage");}
+    return;
+  }
+  if (kind==="video") startRecording();
+  else {
+    if(easyMode&&!focusPoint&&!focusPending)focusAt(.5,.5);
+    takePhoto();
+  }
+}
+function setKind(next) {
+  if (recorder || countdownJob || photoJob) return;
+  kind=next;
+  announce(kind==="video"?"Video ready. Space starts and stops recording.":"Photo ready. Space takes a photo.");
+  sync();
+}
+
+function mediaNode(item,controls=false) {
+  const node=document.createElement(item.type==="photo"?"img":"video");
+  node.src=item.url;
+  if(item.type==="photo") node.alt="Simulated capture "+item.filename;
+  else {
+    node.controls=controls;
+    node.preload="metadata";
+    node.muted=!controls;
+    node.playsInline=true;
+    node.setAttribute("aria-label","Simulated recording "+item.filename);
+  }
+  return node;
+}
+function removeCapture(item) {
+  if(!item || item.protected || !media.includes(item))return false;
+  if(deletedMedia)URL.revokeObjectURL(deletedMedia.item.url);
+  deletedMedia={item,index:media.indexOf(item)};
+  media.splice(deletedMedia.index,1);
+  elements.galleryCount.textContent=media.length;
+  return true;
+}
+function undoCapture() {
+  if(!deletedMedia)return;
+  media.splice(deletedMedia.index,0,deletedMedia.item);
+  deletedMedia=null;
+  elements.galleryCount.textContent=media.length;
+}
+function formatCaptures() {
+  for(const item of media)URL.revokeObjectURL(item.url);
+  if(deletedMedia)URL.revokeObjectURL(deletedMedia.item.url);
+  media=[];
+  deletedMedia=null;
+  elements.galleryCount.textContent="0";
+}
+function showGallery() {
+  elements.playback.replaceChildren();
+  elements.playbackTitle.textContent="Playback";
+  if (!media.length) {
+    const empty=document.createElement("p");
+    empty.className="empty";
+    empty.textContent="Take a photo or record a clip to review it here.";
+    elements.playback.append(empty);
+  } else {
+    const gridNode=document.createElement("div");
+    gridNode.className="gallery";
+    for (const item of [...media].reverse()) {
+      const button=document.createElement("button");
+      const label=document.createElement("span");
+      label.textContent=item.filename+" · "+item.details;
+      button.append(mediaNode(item),label);
+      button.addEventListener("click",()=>showItem(item));
+      gridNode.append(button);
+    }
+    elements.playback.append(gridNode);
+  }
+  if(!easyMode&&deletedMedia){const undo=document.createElement("button");undo.textContent="Undo deletion";undo.onclick=()=>{undoCapture();showGallery();};elements.playback.append(undo);}
+  if (!elements.playbackDialog.open) elements.playbackDialog.showModal();
+}
+function showItem(item) {
+  elements.playbackTitle.textContent=item.filename;
+  const review=document.createElement("div");
+  review.className="review";
+  const meta=document.createElement("p");
+  meta.className="review-meta";
+  meta.textContent=item.settings+" · "+item.details;
+  const actions=document.createElement("div");
+  actions.className="review-actions";
+  const back=document.createElement("button");
+  back.textContent="Back to playback";
+  back.addEventListener("click",showGallery);
+  const download=document.createElement("a");
+  download.textContent="Download";
+  download.download=item.filename;
+  download.href=item.url;
+  const remove=document.createElement("button");
+  remove.textContent=item.protected?"Protected":"Delete";
+  remove.disabled=item.protected;
+  const protect=document.createElement("button");
+  protect.textContent=item.protected?"Unprotect":"Protect";
+  protect.onclick=()=>{item.protected=!item.protected;showItem(item);};
+  remove.addEventListener("click",()=>{
+    if(remove.dataset.confirm!=="yes") { remove.textContent="Confirm delete"; remove.dataset.confirm="yes"; return; }
+    removeCapture(item);
+    showGallery();
+  });
+  actions.append(back,download);
+  if(!easyMode)actions.append(protect,remove);
+  review.append(mediaNode(item,true),meta,actions);
+  elements.playback.replaceChildren(review);
+  back.focus();
+}
+elements.playbackDialog.addEventListener("close",()=>elements.playback.querySelector("video[controls]")?.pause());
+
+function brightnessLabel(value) {
+  return value===0?"Normal":value<0?"Darker "+Math.abs(value):"Brighter "+value;
+}
+function switchControlMode(easy) {
+  if(easy===easyMode || recorder || countdownJob || photoJob)return;
+  const previous=controlProfiles[easyMode?"easy":"advanced"];
+  for(const key of Object.keys(previous))previous[key]=state[key];
+  easyMode=easy;
+  Object.assign(state,controlProfiles[easy?"easy":"advanced"]);
+  focusTarget=easy?(scene===3?15.8:defaults.focus):state.af==="manual"?state.focus:focusTarget;
+  clearFocusPoint();
+  elements.advancedControls.open=!easy;
+  if(touchPage)openTouch(easy?"quick":touchPage);
+  announce(easy?"Easy mode is ready.":"Advanced controls are ready.");
+  sync();
+}
+function toggleQuickTimer() {
+  if(kind!=="photo" || recorder || countdownJob || photoJob)return;
+  state.drive=Number(state.drive)>0?"single":"2";
+  announce(state.drive==="2"?"2-second timer on.":"Timer off.");
+  sync();
+}
+elements.easyMode.onclick=()=>switchControlMode(!easyMode);
+elements.advancedMode.onclick=()=>{switchControlMode(false);elements.advancedMode.closest("details").open=false;};
+elements.quickFocus.onclick=()=>focusAt(.5,.5);
+elements.quickTimer.onclick=toggleQuickTimer;
+for(const button of [elements.closeButton,elements.gridButton,elements.histButton,elements.orbitButton,elements.rearButton]){
+  button.addEventListener("click",()=>{button.closest("details").open=false;});
+}
+elements.helpButton.onclick=()=>elements.helpDialog.showModal();
+elements.galleryButton.onclick=showGallery;
+elements.liveView.onclick=()=>switchView(false);
+elements.bodyView.onclick=()=>switchView(true);
+elements.reset.onclick=resetSettings;
+elements.gridButton.onclick=()=>{grid=!grid;sync();};
+elements.histButton.onclick=()=>{hist=!hist;lastHist=-Infinity;sync();};
+elements.orbitButton.onclick=()=>{orbitBody=!orbitBody;sync();};
+elements.centerButton.onclick=()=>{yaw=pitch=0;clearFocusPoint();sync();};
+function setInPageExpansion(expanded) {
+  elements.workspace.classList.toggle("is-expanded",expanded);
+  document.body.classList.toggle("preview-expanded",expanded);
+  document.querySelector(".top").inert=expanded;
+  elements.expandedPlayback.hidden=!expanded;
+  const label=expanded?"Exit expanded view":"Expand preview";
+  elements.expand.title=label;
+  elements.expand.setAttribute("aria-label",label);
+  elements.expand.setAttribute("aria-pressed",String(expanded));
+  invalidate();
+}
+elements.expand.onclick=()=>setInPageExpansion(!elements.workspace.classList.contains("is-expanded"));
+elements.expandedPlayback.onclick=()=>{
+  elements.expandedPlayback.closest("details").open=false;
+  showGallery();
+};
+elements.photo.onclick=()=>setKind("photo");
+elements.video.onclick=()=>setKind("video");
+elements.capture.onclick=shutter;
+buttons("[data-mode]",button=>{button.onclick=()=>{state.mode=button.dataset.mode;sync();};});
+elements.scenePicker.onchange=()=>switchScene(Number(elements.scenePicker.value));
+for(const key of ["af","drive","wb","style","metering"]) {
+  elements[key].onchange=event=>{
+    if(key==="af") {
+      state.focus=clamp(focusTarget,2,12);
+      clearFocusPoint();
+    }
+    state[key]=event.target.value;
+    sync();
+  };
+}
+elements.focusDistance.oninput=event=>{
+  state.focus=focusTarget=Number(event.target.value);
+  sync();
+};
+
+function moveCamera(dx,dy,orbit) {
+  if(orbit){
+    orbitYaw-=dx*.008;
+    orbitPitch=clamp(orbitPitch+dy*.006,.10,1.27);
+  } else {
+    yaw=clamp(yaw-dx*.0020,-.47,.47);
+    pitch=clamp(pitch+dy*.0018,-.23,.27);
+    elements.centerButton.hidden=yaw===0&&pitch===0;
+    if(focusPoint){clearFocusPoint();syncFocus();}
+  }
+  invalidate();
+}
+
+function bindCameraDrag(surface,onTap,orbits=()=>false) {
+  let pointer;
+  function endPointer() {
+    pointer=null;
+    elements.stage.classList.remove("drag");
+  }
+  surface.addEventListener("pointerdown",event=>{
+    if(event.button!==0||!event.isPrimary||pointer||!operational)return;
+    surface.setPointerCapture(event.pointerId);
+    pointer={id:event.pointerId,x:event.clientX,y:event.clientY,moved:false};
+  });
+  surface.addEventListener("pointermove",event=>{
+    if(pointer?.id!==event.pointerId)return;
+    const dx=event.clientX-pointer.x,dy=event.clientY-pointer.y;
+    if(!pointer.moved && Math.hypot(dx,dy)<5)return;
+    pointer.moved=true;
+    pointer.x=event.clientX;
+    pointer.y=event.clientY;
+    elements.stage.classList.add("drag");
+    const orbit=orbits();
+    const scale=orbit?1:clamp(650/surface.getBoundingClientRect().width,.65,2.4);
+    moveCamera(dx*scale,dy*scale,orbit);
+  });
+  surface.addEventListener("pointerup",event=>{
+    if(pointer?.id!==event.pointerId)return;
+    const tapped=!pointer.moved;
+    endPointer();
+    if(tapped)onTap(event);
+  });
+  for(const type of ["pointercancel","lostpointercapture"]){
+    surface.addEventListener(type,event=>{if(pointer?.id===event.pointerId)endPointer();});
+  }
+  surface.addEventListener("keydown",event=>{
+    const vectors={ArrowUp:[0,-24],ArrowDown:[0,24],ArrowLeft:[-24,0],ArrowRight:[24,0]};
+    const delta=vectors[event.key];
+    if(!delta||!operational)return;
+    event.preventDefault();
+    moveCamera(...delta,orbits());
+  });
+}
+bindCameraDrag(canvas,event=>{
+  if(hardware)return;
+  const rect=canvas.getBoundingClientRect();
+  focusAt(clamp((event.clientX-rect.left)/rect.width,0,1),clamp((event.clientY-rect.top)/rect.height,0,1));
+},()=>hardware&&orbitBody);
+const adjustmentMenus=[elements.shootingAdjust,elements.lcdAdjust];
+document.addEventListener("click",event=>{
+  for(const menu of adjustmentMenus)if(menu.open&&!menu.contains(event.target))menu.open=false;
+});
+document.addEventListener("keydown",event=>{
+  if(event.repeat || event.altKey || event.ctrlKey || event.metaKey || document.querySelector("dialog[open]")) return;
+  if(event.key==="Escape" && countdownJob) { cancelCountdown();return; }
+  if(event.key==="Escape"){
+    const openMenu=adjustmentMenus.find(menu=>menu.open);
+    if(openMenu){openMenu.open=false;openMenu.querySelector("summary").focus();return;}
+  }
+  if(event.key==="Escape" && hardware && touchPage) { cameraAction("back");return; }
+  if(event.key==="Escape"&&elements.workspace.classList.contains("is-expanded")){setInPageExpansion(false);return;}
+  if(event.target.closest?.("input,select,textarea,button,a,summary")) return;
+  if(event.code==="Space") { event.preventDefault(); shutter(); }
+  if(event.code==="KeyF") focusAt(.5,.5);
+  if(event.code==="KeyP") { if(hardware){showRear();openTouch("playback");} else showGallery(); }
+});
+new ResizeObserver(invalidate).observe(canvas);
+reducedMotion.addEventListener("change",invalidate);
+function renderError(error) {
+  elements.previewLoading.hidden=true;
+  elements.error.hidden=false;
+  elements.error.textContent="The 3D renderer could not start. Try a recent browser with hardware acceleration enabled.";
+  announce("The 3D renderer is unavailable.");
+  console.error(error);
+}
+try {
+  renderer=createRenderer(canvas);
+  operational=true;
+} catch(error) {
+  renderError(error);
+}
+let lostContexts=0;
+const contextLost=event=>{
+  lostContexts++;
+  event.preventDefault();
+  operational=false;
+  if(recorder?.state==="recording") stopRecording();
+  if(countdownJob) cancelCountdown();
+  renderError("WebGL context was lost.");
+  sync();
+};
+const contextRestored=event=>{
+  lostContexts=Math.max(0,lostContexts-1);
+  try {
+    if(event.target===sensor)sensorRenderer=createRenderer(sensor);
+    else renderer=createRenderer(canvas);
+    if(lostContexts)return;
+    operational=true;
+    elements.error.hidden=true;
+    announce("3D renderer restored.");
+    sync();
+  } catch(error) { renderError(error); }
+};
+for(const surface of [canvas,sensor]){
+  surface.addEventListener("webglcontextlost",contextLost);
+  surface.addEventListener("webglcontextrestored",contextRestored);
+}
+document.addEventListener("DOMContentLoaded",()=>{
+  initBody();
+  sync();
+  draw(performance.now(),true);
+});
+
+
+</script><script>
+const screenCorners = [[.694,.907,-.290],[-.324,.907,-.290],[-.324,.342,-.290],[.694,.342,-.290]];
+const gripCorners = [[-.376,1.035,-.320],[-.889,1.035,-.320],[-.889,.239,-.320],[-.376,.239,-.320]];
+const physicalControls = [
+  {action:"shutter",icon:"SHUTTER",label:"Shutter",point:[-.64,1.19,.15]},
+  {action:"mode",icon:"MODE · M",label:"Mode dial",point:[.596,1.229,-.041]}
+];
+const rearRows = [
+  [["Menu","menu"],["Info","info"]],
+  [["Q","quick","Quick settings"],["Playback","playback"]],
+  [["▲","up","Up"],["◀","left","Left"],["SET","set","Set or autofocus"],["▶","right","Right"],["▼","down","Down"]],
+  [["−","dialMinus","Control dial decrease"],["+","dialPlus","Control dial increase"]],
+  [["Delete","delete"],["Back","back"]],
+  [["Photo / Video","switchCapture"]]
+];
+const touchPages = {
+  menu:"Camera menu",quick:"Quick controls",manual:"Manual settings",mode:"Shooting mode",focus:"Focus and drive",color:"White balance and style",
+  scenes:"Scenery",view:"View and aim",info:"Shooting information",playback:"Playback",review:"Capture review",reset:"Reset settings",
+  delete:"Delete capture",help:"Camera help",reviewInfo:"Capture information",storage:"Card and battery",format:"Format memory card",quality:"Capture quality"
+};
+const focusOptions = [["single","One-Shot AF"],["servo","Servo AF"],["manual","Manual focus"]];
+const driveOptions = [["single","Single"],["burst","Continuous"],["2","2-second timer"],["10","10-second timer"]];
+const meterOptions = ["Evaluative","Center-weighted","Spot"];
+let transformForTouch, touchPage=null, reviewedMedia=null, reviewZoom=1, touchTimeout, touchSelection=-1, cameraControls=[], bodyInitialized=false;
+
+function initBody() {
+  elements.lcdSliders.append(touchRange("zoom","lcd"),touchRange("bias","lcd"));
+  cameraControls = physicalControls.map(control=>{
+    const button=document.createElement("button");
+    button.className=control.nav?"body-control nav-button":"body-control";
+    button.textContent=control.icon;
+    button.dataset.camera=control.action;
+    button.title=control.label;
+    button.setAttribute("aria-label","Body "+control.label);
+    elements.topKeys.append(button);
+    return {...control,button};
+  });
+  rearRows.forEach((items,index)=>{
+    const row=document.createElement("div");
+    row.className=index===2?"key-pad":index===3?"key-row dial-row":index===5?"key-row single":"key-row";
+    for(const [text,action,label] of items){
+      const button=cameraButton(text,action);
+      button.className="rear-key";
+      button.title=label??text;
+      button.setAttribute("aria-label",label??text);
+      if(index===3&&action==="dialPlus"){
+        const legend=document.createElement("span");
+        legend.textContent="CONTROL DIAL";
+        row.append(legend);
+      }
+      row.append(button);
+    }
+    elements.rearKeys.append(row);
+  });
+  for(const region of [elements.bodyControls,elements.cameraTouch]){
+    region.addEventListener("click",event=>{
+      const button=event.target.closest("[data-camera]");
+      if(button) cameraAction(button.dataset.camera,button.dataset.value);
+    });
+  }
+  elements.touchContent.addEventListener("focusin",event=>{touchSelection=touchChoices().indexOf(event.target);});
+  elements.cameraTouch.addEventListener("input",event=>{
+    const input=event.target;
+    if(input.type!=="range"||!input.dataset.touchSetting)return;
+    const key=input.dataset.touchSetting;
+    if(key==="focus"){
+      state.focus=focusTarget=Number(input.value);
+    } else {
+      state[key]=specs[key].values[Number(input.value)];
+    }
+    sync();
+  });
+  elements.touchContent.addEventListener("change",event=>{
+    const select=event.target;
+    if(select.tagName!=="SELECT")return;
+    const key=select.dataset.touchSetting;
+    if(key==="af"){
+      state.focus=clamp(focusTarget,2,16);
+      clearFocusPoint();
+    }
+    state[key]=select.value;
+    sync();
+  });
+  elements.rearButton.onclick=()=>showRear(true);
+  elements.closeButton.onclick=()=>showRear(!bodyClose);
+  bindCameraDrag(sensor,event=>{
+    if(!transformForTouch)return;
+    const rect=elements.stage.getBoundingClientRect();
+    const point=transformForTouch.local(event.clientX-rect.left,event.clientY-rect.top);
+    focusAt(clamp(point[0],0,1),clamp(point[1],0,1));
+  });
+  bodyInitialized=true;
+}
+function showRear(close=bodyClose) {
+  bodyClose=close;
+  orbitYaw=close?Math.PI:2.75;
+  orbitPitch=.25;
+  sync();
+}
+function homography(corners,width=520,height=330) {
+  const [[x0,y0],[x1,y1],[x2,y2],[x3,y3]]=corners;
+  const dx1=x1-x2, dx2=x3-x2, dx3=x0-x1+x2-x3;
+  const dy1=y1-y2, dy2=y3-y2, dy3=y0-y1+y2-y3;
+  const determinant=dx1*dy2-dx2*dy1;
+  if(Math.abs(determinant)<.001)return null;
+  const g=(dx3*dy2-dx2*dy3)/determinant, h=(dx1*dy3-dx3*dy1)/determinant;
+  const a=x1-x0+g*x1, b=x3-x0+h*x3, d=y1-y0+g*y1, e=y3-y0+h*y3;
+  return {
+    css:`matrix3d(${[a/width,d/width,0,g/width,b/height,e/height,0,h/height,0,0,1,0,x0,y0,0,1].join(",")})`,
+    local(x,y) {
+      const A=a-x*g,B=b-x*h,D=d-y*g,E=e-y*h;
+      const div=A*E-B*D;
+      return [((x-x0)*E-B*(y-y0))/div,(A*(y-y0)-(x-x0)*D)/div];
+    }
+  };
+}
+function placeBodyUI(view) {
+  if(!bodyInitialized)return;
+  const w=elements.stage.clientWidth,h=elements.stage.clientHeight;
+  function pointFor(point) {
+    const [x,y]=project(point,view.eye,view.target,view.field,canvas.width/canvas.height);
+    return [x*w,y*h];
+  }
+  const fromRear=view.eye[2]<-1.05;
+  transformForTouch=fromRear?homography(screenCorners.map(pointFor)):null;
+  elements.cameraTouch.hidden=!transformForTouch;
+  elements.rearButton.hidden=!!transformForTouch;
+  elements.rearKeys.hidden=!transformForTouch;
+  if(transformForTouch){
+    elements.cameraTouch.style.transform=transformForTouch.css;
+    elements.rearKeys.style.transform=homography(gripCorners.map(pointFor),290,465)?.css??"";
+  }
+  const brand=pointFor([.045,1.088,.247]);
+  elements.canonMark.hidden=view.eye[2]<.9;
+  elements.canonMark.style.left=brand[0]+"px";
+  elements.canonMark.style.top=brand[1]+"px";
+  for(const control of cameraControls){
+    const visible=view.eye[1]>1.18;
+    const [x,y]=pointFor(control.point);
+    control.button.hidden=!visible||x<12||x>w-12||y<12||y>h-12;
+    if(!control.button.hidden){
+      control.button.style.left=x+"px";
+      control.button.style.top=y+"px";
+    }
+  }
+}
+function notifyTouch(message) {
+  if(!bodyInitialized||touchPage)return;
+  clearTimeout(touchTimeout);
+  elements.touchStatus.textContent=message;
+  elements.touchStatus.hidden=false;
+  touchTimeout=setTimeout(()=>{elements.touchStatus.hidden=true;},2050);
+}
+function touchChoices() {
+  return [...elements.touchContent.querySelectorAll("button:not(:disabled),input:not(:disabled),select,a")];
+}
+function syncCameraUI() {
+  if(!bodyInitialized)return;
+  const settings=effectiveSettings();
+  elements.touchMode.textContent=recorder?"● REC":easyMode?"Easy":state.mode;
+  elements.lcdCaptureKind.textContent=kind==="video"?"Video":"Photo";
+  elements.lcdCaptureKind.disabled=!!recorder||!!countdownJob||!!photoJob;
+  elements.lcdSliders.querySelector('[data-touch-setting="bias"]').closest("label").hidden=state.mode==="M";
+  syncTouchRanges(elements.lcdSliders,settings,true);
+  syncTouchActions(elements.touchHome,true);
+  elements.touchGrid.hidden=!grid||!!touchPage;
+  elements.touchHistogram.hidden=!hist||!!touchPage;
+  elements.touchCountdown.hidden=!countdownJob;
+  elements.cameraTouch.querySelector(".touch-shutter").textContent=countdownJob?"Cancel timer":recorder?"Stop recording":kind==="video"?"Record video":Number(state.drive)>0?"Start timer":"Take photo";
+  elements.topKeys.querySelector('[data-camera="mode"]').textContent="MODE · "+state.mode;
+  for(const button of document.querySelectorAll('[data-camera="shutter"]')){
+    button.disabled=!operational||!!photoJob;
+    const label=countdownJob?"Cancel self-timer":recorder?"Stop recording":kind==="video"?"Start recording":"Take photo";
+    button.setAttribute("aria-label",button.classList.contains("body-control")?"Body shutter · "+label:"Camera shutter · "+label);
+    button.title=label;
+  }
+  if(!touchPage)return;
+  syncTouchRanges(elements.touchContent,settings,touchPage==="quick");
+  if(touchPage==="quick")syncTouchActions(elements.touchContent,false);
+  if(touchPage==="mode"){
+    for(const button of elements.touchContent.querySelectorAll("[data-camera='setMode']"))pressed(button,button.dataset.value===state.mode);
+  }
+}
+function syncTouchRanges(container,settings,basic){
+  for(const input of container.querySelectorAll("input[data-touch-setting]")){
+    const key=input.dataset.touchSetting;
+    const value=key==="focus"?opticalFocus():shotValue(key,settings);
+    input.value=key==="focus"?value:specs[key].values.indexOf(value);
+    input.disabled=key==="focus"?state.af!=="manual":modes[state.mode].locks.includes(key);
+    const label=key==="focus"?focusLabel(value):key==="bias"&&basic?brightnessLabel(value):specs[key].format(value);
+    input.setAttribute("aria-valuetext",label);
+    input.closest("label").querySelector("output").value=label;
+  }
+} 
+function syncTouchActions(container,live) {
+  const timer=container.querySelector('[data-camera="quickTimer"]');
+  const delay=Number(state.drive);
+  timer.hidden=kind!=="photo";
+  timer.textContent=delay>0?delay+"-sec timer":"Timer";
+  timer.setAttribute("aria-label",delay>0?delay+"-second timer":"Enable 2-second timer");
+  pressed(timer,delay>0);
+  timer.disabled=!!recorder||!!countdownJob||!!photoJob;
+  container.querySelector('[data-camera="quickFocus"]').disabled=!operational||state.af==="manual";
+  if(!live){
+    container.querySelector('[data-camera="shutter"]').textContent=kind==="video"?"Record video":delay>0?"Start timer":"Take photo";
+  }
+}
+function opticalFocus() { return state.af==="manual"?state.focus:focusTarget; }
+function focusLabel(value) { return value>=15.7?"∞":Number(value).toFixed(1)+" m"; }
+function shotValue(key,settings) { return key==="bias"&&modes[state.mode].locks.includes("bias")?0:settings[key]??state[key]; }
+function cameraButton(label,action,value,stateFlag) {
+  const button=document.createElement("button");
+  button.textContent=label;
+  button.dataset.camera=action;
+  if(value!==undefined)button.dataset.value=value;
+  if(stateFlag!==undefined)pressed(button,stateFlag);
+  return button;
+}
+function row(...controls) {
+  const node=document.createElement("div");
+  node.className="touch-card-row";
+  node.append(...controls);
+  return node;
+}
+function controlsGroup(...controls) {
+  const node=document.createElement("div");
+  node.className="touch-control-columns";
+  node.append(...controls);
+  return node;
+}
+function touchRange(key,prefix="touch-setting") {
+  const manual=key==="focus";
+  const spec=specs[key];
+  const label=document.createElement("label");
+  label.className="touch-control";
+  const header=document.createElement("span");
+  const output=document.createElement("output");
+  header.append(manual?"Focus distance":spec.label,output);
+  const input=document.createElement("input");
+  input.type="range";
+  input.dataset.touchSetting=key;
+  input.setAttribute("aria-label",manual?"Focus distance":spec.label);
+  input.min=manual?2:0;
+  input.max=manual?16:spec.values.length-1;
+  input.step=manual?".1":"1";
+  input.id=prefix+"-"+key;
+  output.htmlFor=input.id;
+  label.append(header,input);
+  return label;
+}
+function touchSelect(key,labelText,options) {
+  const label=document.createElement("label");
+  label.className="touch-control";
+  const select=document.createElement("select");
+  select.dataset.touchSetting=key;
+  for(const option of options){
+    const [value,name]=Array.isArray(option)?option:[option,option];
+    select.append(new Option(name,value));
+  }
+  select.value=state[key];
+  label.append(labelText,select);
+  return label;
+}
+function paragraph(text) {
+  const node=document.createElement("p");
+  node.textContent=text;
+  return node;
+}
+function menuPanel(page) {
+  const content=document.createElement("div");
+  content.className="touch-page";
+  switch(page){
+    case "menu":
+      if(easyMode){
+        content.append(
+          row(cameraButton("Quick controls","quick"),cameraButton("Choose scene","scenes"),cameraButton("Playback","playback")),
+          row(cameraButton("Photo","photo",undefined,kind==="photo"),cameraButton("Video","video",undefined,kind==="video"),cameraButton("Help","help")),
+          row(cameraButton("Advanced","manual"))
+        );
+        break;
+      }
+      content.append(
+        row(cameraButton("Quick controls","quick"),cameraButton("Manual settings","manual"),cameraButton("Scenery","scenes")),
+        row(cameraButton("Focus & drive","focus"),cameraButton("Color","color"),cameraButton("View & aim","view")),
+        row(cameraButton("Playback","playback"),cameraButton("Photo","photo",undefined,kind==="photo"),cameraButton("Video","video",undefined,kind==="video")),
+        row(cameraButton("Quality","quality"),cameraButton("Card & battery","storage"),cameraButton("Help","help")),
+        row(cameraButton("Reset settings","reset"))
+      );
+      break;
+    case "quick": {
+      content.classList.add("touch-quick");
+      const timer=cameraButton("2-sec timer","quickTimer",undefined,Number(state.drive)>0);
+      timer.hidden=kind!=="photo";
+      const focus=cameraButton("Focus center","quickFocus");
+      const shot=cameraButton(kind==="video"?"Record video":"Take photo","shutter");
+      shot.classList.add("touch-main-shot");
+      content.append(touchRange("zoom"));
+      if(state.mode!=="M")content.append(touchRange("bias"));
+      content.append(row(focus,timer,shot),row(cameraButton(easyMode?"Advanced":"Manual settings","manual")));
+      break;
+    }
+    case "manual":
+      content.append(
+        controlsGroup(touchRange("shutter"),touchRange("aperture")),
+        controlsGroup(touchRange("iso"),touchRange("focus")),
+        row(cameraButton("Exposure mode","mode"),cameraButton("Focus options","focus"),cameraButton("Quick controls","quick"))
+      );
+      break;
+    case "mode":
+      content.append(row(...Object.keys(modes).map(mode=>cameraButton(mode,"setMode",mode,state.mode===mode))),paragraph(modes[state.mode].note));
+      break;
+    case "focus":
+      content.append(controlsGroup(touchSelect("af","Focus mode",focusOptions),touchSelect("drive","Drive and timer",driveOptions)),touchRange("focus"),paragraph("Tap the live image for autofocus. Choose Manual focus to set distance with the slider."));
+      break;
+    case "color":
+      content.append(controlsGroup(touchSelect("wb","White balance",Object.keys(balances)),touchSelect("style","Picture style",styles)),touchSelect("metering","Metering",meterOptions));
+      break;
+    case "scenes":
+      content.append(row(...[3,0,1,2].map(i=>cameraButton(scenes[i].name,"scene",i,scene===i))));
+      break;
+    case "view":
+      content.append(
+        row(cameraButton("Orbit body","orbit",undefined,orbitBody),cameraButton("Center shot","center"),cameraButton("Full live view","full")),
+        row(cameraButton("LCD close-up","close",undefined,bodyClose),cameraButton("Grid","grid",undefined,grid),cameraButton("Histogram","hist",undefined,hist))
+      );
+      break;
+    case "info": {
+      const settings=effectiveSettings();
+      content.append(paragraph(settingsLabel()),paragraph(signed(exposureOf(settings)+sceneMeter())+" EV · "+state.zoom+" mm · "+state.wb), row(cameraButton("Grid","grid",undefined,grid),cameraButton("Histogram","hist",undefined,hist),cameraButton("Quick sliders","quick")));
+      break;
+    }
+    case "quality":
+      content.append(controlsGroup(touchSelect("format","Photo file",["JPEG","PNG"]),touchSelect("videoRate","Video frame rate",[["24","24 fps"],["30","30 fps"]])),paragraph("Photos are saved at 1,920 × 1,218 pixels."));
+      break;
+    case "storage": {
+      const message={ready:"Card ready · battery charged",missing:"No memory card",full:"Memory card full",battery:"Battery depleted"}[cameraStorage];
+      content.append(paragraph(message),
+        row(cameraButton("No card","scenario","missing"),cameraButton("Full card","scenario","full"),cameraButton("Low battery","scenario","battery")),
+        row(cameraButton("Restore","scenario","ready"),cameraButton("Format card","format")));
+      break;
+    }
+    case "format":
+      content.append(paragraph("Format the simulated card? This permanently removes all captures, including protected files."),row(cameraButton("Cancel","storage"),cameraButton("Format card","confirmFormat")));
+      break;
+    case "playback": {
+      if(!easyMode&&deletedMedia)content.append(cameraButton("Undo deletion","undo"));
+      if(!media.length){content.append(paragraph("No captures yet. Press Shutter to take a photo."));break;}
+      const items=document.createElement("div");
+      items.className="touch-items";
+      items.append(...[...media].reverse().map(item=>cameraButton(item.filename+(item.protected?" · Protected":"")+" · "+item.details,"review",item.serial)));
+      content.append(items);
+      break;
+    }
+    case "review": {
+      if(!reviewedMedia){content.append(paragraph("Choose a capture in Playback."));break;}
+      const item=reviewedMedia;
+      const preview=mediaNode(item,true);
+      preview.className="touch-preview";
+      const download=document.createElement("a");
+      download.href=item.url;
+      download.download=item.filename;
+      download.textContent="Download";
+      const previewFrame=document.createElement("div");
+      previewFrame.className="touch-review-scroll";
+      if(item.type==="photo")previewFrame.style.setProperty("--review-size",reviewZoom*100+"%");
+      previewFrame.append(preview);
+      const i=media.indexOf(item);
+      const previous=cameraButton("‹ Previous","previous");
+      const next=cameraButton("Next ›","next");
+      previous.disabled=i===0;
+      next.disabled=i===media.length-1;
+      const remove=cameraButton("Delete","delete");
+      remove.disabled=item.protected;
+      content.append(previewFrame,row(previous,cameraButton("Info","reviewInfo"),next),
+        easyMode?download:row(cameraButton(item.protected?"Unprotect":"Protect","protect"),download,remove));
+      if(item.type==="photo"){
+        const zoomOut=cameraButton("−","reviewZoomDown");
+        zoomOut.setAttribute("aria-label","Zoom out in review");
+        zoomOut.disabled=reviewZoom<=1;
+        const zoomIn=cameraButton("+","reviewZoomUp");
+        zoomIn.setAttribute("aria-label","Zoom in in review");
+        zoomIn.disabled=reviewZoom>=3;
+        const fit=cameraButton(reviewZoom===1?"Fit · 1×":"Fit · "+reviewZoom+"×","reviewFit");
+        content.append(row(zoomOut,fit,zoomIn));
+      }
+      break;
+    }
+    case "reviewInfo":
+      if(reviewedMedia)content.append(paragraph(reviewedMedia.filename+" · "+reviewedMedia.details),paragraph(reviewedMedia.settings),row(cameraButton("Review","review",reviewedMedia.serial)));
+      break;
+    case "delete":
+      content.append(paragraph("Delete "+reviewedMedia?.filename+"?"),row(cameraButton("Cancel","review",reviewedMedia?.serial),cameraButton("Confirm delete","confirmDelete")));
+      break;
+    case "reset":
+      content.append(paragraph("Restore the default shooting settings? Your photos and videos stay in Playback."),row(cameraButton("Cancel","menu"),cameraButton("Reset settings","confirmReset")));
+      break;
+    case "help":
+      content.append(paragraph("Tap the picture to focus. Use + / − to zoom, or Q for the sliders. The amber shutter takes a photo or starts and stops video."),paragraph("Use Aim camera to pan and tilt. Drag with Aim off to orbit the body. Use LCD close-up for easier touch control."));
+      break;
+  }
+  return content;
+}
+function openTouch(page) {
+  elements.lcdAdjust.open=false;
+  touchPage=page;
+  touchSelection=-1;
+  elements.touchStatus.hidden=true;
+  elements.touchPanel.hidden=!page;
+  elements.touchHome.hidden=!!page;
+  if(page){
+    elements.touchTitle.textContent=touchPages[page];
+    elements.touchContent.replaceChildren(menuPanel(page));
+    elements.touchContent.scrollTop=0;
+  } else elements.touchContent.replaceChildren();
+  syncCameraUI();
+}
+function stepZoom(direction) {
+  const values=specs.zoom.values;
+  state.zoom=values[clamp(values.indexOf(state.zoom)+direction,0,values.length-1)];
+  clearFocusPoint();
+  sync();
+}
+function changeCapture(direction) {
+  const index=media.indexOf(reviewedMedia);
+  if(index<0)return;
+  reviewedMedia=media[clamp(index+direction,0,media.length-1)];
+  reviewZoom=1;
+  openTouch("review");
+}
+function turnDial(direction) {
+  if(touchPage==="review" && reviewedMedia){
+    if(reviewZoom>1){reviewZoom=clamp(reviewZoom+direction*.5,1,3);openTouch("review");}
+    else changeCapture(direction);
+    return;
+  }
+  const selected=touchChoices()[touchSelection];
+  if(selected?.matches("input[type=range]:enabled")){
+    if(direction<0)selected.stepDown();else selected.stepUp();
+    selected.dispatchEvent(new Event("input",{bubbles:true}));
+    return;
+  }
+  if(touchPage==="mode"){
+    const options=Object.keys(modes);
+    state.mode=options[clamp(options.indexOf(state.mode)+direction,0,options.length-1)];
+    sync();openTouch("mode");return;
+  }
+  stepZoom(direction);
+}
+function cameraAction(action,value) {
+  switch(action){
+    case "dialMinus":case "dialPlus":
+      turnDial(action==="dialMinus"?-1:1);return;
+    case "quickFocus":openTouch(null);focusAt(.5,.5);return;
+    case "quickTimer":toggleQuickTimer();return;
+    case "manual":switchControlMode(false);if(!easyMode)openTouch("manual");return;
+    case "shutter":openTouch(null);shutter();return;
+    case "zoomIn":stepZoom(1);return;
+    case "zoomOut":stepZoom(-1);return;
+    case "home":openTouch(null);return;
+    case "back":
+      if(touchPage==="quick"){openTouch(null);return;}
+      if(touchPage){
+        const parent={review:"playback",reviewInfo:"review",delete:"review",format:"storage",menu:null};
+        openTouch(Object.hasOwn(parent,touchPage)?parent[touchPage]:"menu");
+      }
+      return;
+    case "up":case "down":case "left":case "right":
+      if(touchPage){
+        const choices=touchChoices();
+        const current=touchSelection;
+        const delta={up:-3,down:3,left:-1,right:1}[action];
+        choices[clamp(current<0?0:current+delta,0,choices.length-1)]?.focus();
+      } else if(action==="left"||action==="right")stepZoom(action==="left"?-1:1);
+      else focusAt(.5,.5);
+      return;
+    case "set":
+      if(touchPage){
+        const selected=touchChoices()[touchSelection];
+        if(selected?.tagName==="BUTTON")selected.click();
+        else elements.touchContent.querySelector("button")?.focus();
+      } else focusAt(.5,.5);
+      return;
+    case "switchCapture":setKind(kind==="photo"?"video":"photo");openTouch(null);return;
+    case "focus":switchControlMode(false);if(!easyMode)openTouch("focus");return;
+    case "setMode":switchControlMode(false);if(!easyMode){state.mode=value;sync();openTouch("mode");}return;
+    case "photo":case "video":setKind(action);openTouch(null);return;
+    case "scene":switchScene(Number(value));openTouch(null);return;
+    case "grid":grid=!grid;sync();openTouch(touchPage);return;
+    case "hist":hist=!hist;lastHist=-Infinity;sync();openTouch(touchPage);return;
+    case "orbit":orbitBody=!orbitBody;sync();openTouch(null);return;
+    case "center":yaw=pitch=0;clearFocusPoint();sync();openTouch(null);return;
+    case "close":showRear(!bodyClose);return;
+    case "full":switchView(false);return;
+    case "review":reviewedMedia=media.find(item=>item.serial===Number(value));reviewZoom=1;openTouch("review");return;
+    case "previous":case "next":changeCapture(action==="previous"?-1:1);return;
+    case "reviewZoomDown":case "reviewZoomUp":
+      reviewZoom=clamp(reviewZoom+(action==="reviewZoomDown"?-.5:.5),1,3);openTouch("review");return;
+    case "reviewFit":reviewZoom=1;openTouch("review");return;
+    case "protect":if(reviewedMedia)reviewedMedia.protected=!reviewedMedia.protected;openTouch("review");return;
+    case "undo":undoCapture();openTouch("playback");return;
+    case "scenario":cameraStorage=value;openTouch("storage");return;
+    case "confirmFormat":formatCaptures();cameraStorage="ready";reviewedMedia=null;openTouch("storage");return;
+    case "info":openTouch(touchPage==="review"?"reviewInfo":touchPage==="reviewInfo"?"review":touchPage==="info"?null:"info");return;
+    case "delete":
+      if(easyMode){openTouch(null);announce("Switch to Advanced to delete a capture.");return;}
+      if(touchPage==="review"&&reviewedMedia){if(reviewedMedia.protected)announce("This capture is protected.");else openTouch("delete");}
+      else openTouch("playback");
+      return;
+    case "confirmDelete":
+      if(removeCapture(reviewedMedia))reviewedMedia=null;
+      openTouch("playback");return;
+    case "confirmReset":resetSettings();openTouch(null);return;
+    default:
+      if(action in touchPages){
+        if(touchPage===action)openTouch(null);
+        else openTouch(action);
+      }
+  }
+}
+
+</script>
+</body>
+</html>
+
+
+
+
+
+
